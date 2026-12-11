@@ -10,6 +10,8 @@
 
 using namespace std;
 
+const char generalType[] = "AG";
+const char types[] = "VAK";
 const int v = 2;     // scale up valiant's defense
 const float a = 1.5; // scale up archer's attack
 const int k = 3;     // scale up both stats. for knight
@@ -147,21 +149,13 @@ public:
 
   // add experince at the end
   string toString() const override {
-    // stringstream ss;
+    stringstream ss;
 
-    // ss << getCode() << " " << code << " " << setprecision(2) << attack << " "
-    //    << defense << " " << isEquipped() << " " << strength << " "
-    //    << experience;
+    ss << getCode() << " " << code << " " << fixed << setprecision(2) << attack
+       << " " << defense << " " << isEquipped() << " " << strength << " "
+       << experience;
 
-    // return ss.str();
-
-    char buf[LEN];
-
-    snprintf(buf, sizeof(buf), "%s %s %.2lf %.2lf %s %d %.2lf",
-             getCode().c_str(), code.c_str(), attack, defense,
-             (isEquipped()) ? "YES" : "NO", strength, experience);
-
-    return string(buf);
+    return ss.str();
   }
 };
 
