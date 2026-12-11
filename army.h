@@ -5,8 +5,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
-#include <istream>
-#include <ostream>
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -35,13 +34,18 @@ public:
   }
 
   void readSoldierStats(const char *buff, string &code, double &attack,
-                        double &defense, bool &equipped, int strength)
+                        double &defense, bool &equipped, int &strength)
 
   {
     char t[LEN];
+    char *seg;
     strcpy(t, buff);
 
-    code = string(strtok(t, delim));
+    seg = (strtok(t, delim));
+    if (seg)
+      code = string(seg);
+    else
+      code = "";
     attack = stof(strtok(NULL, delim));
     defense = stof(strtok(NULL, delim));
     equipped = (strcmp(strtok(NULL, delim), "YES") == 0) ? true : false;
@@ -61,6 +65,8 @@ public:
     int strength;
 
     if (is.getline(buff, LEN, '\n')) {
+
+      cout << buff;
 
       pN = buff + strlen(buff);
       while (*pN != ' ')
@@ -85,9 +91,12 @@ public:
 
     n--;
     while (n--) {
-
+      is.getline(buff, LEN, '\n');
+      newRecruit = nullptr;
+      char t[LEN];
       char type;
-      type = *strtok(buff, delim);
+      strcpy(t, buff);
+      type = *strtok(t, delim);
 
       readSoldierStats(buff, code, attack, defense, equipped, strength);
 
@@ -97,17 +106,22 @@ public:
         newRecruit = new Archer(code, attack, defense, equipped, strength);
       if (type == types[2])
         newRecruit = new Knight(code, attack, defense, equipped, strength);
+      if (newRecruit) {
+        newRecruit->applyGeneral(general->armyFactor());
+        soldiers.push_back(newRecruit);
+      }
     }
-
-    if (newRecruit)
-      soldiers.push_back(newRecruit);
   }
   void print(ostream &os) {
     stringstream ss;
 
     ss << name << " " << size() << "\n";
-    // ss << generalType << " " << general->getCode() <<
-    // ON GOING!
+
+    for (int i = 0; i < size(); i++) {
+      ss << soldiers[i]->toString();
+    }
+
+    os << ss.str();
   }
 
   string getName() const { return name; }

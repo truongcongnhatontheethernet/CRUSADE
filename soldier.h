@@ -39,7 +39,7 @@ public:
     this->strength = strength;
   }
 
-  virtual ~Soldier() = 0;
+  virtual ~Soldier() = default;
 
   string getCode() const { return code; }
   double getAttack() const { return attack; }
@@ -76,8 +76,8 @@ public:
 
     stringstream ss;
 
-    ss << getCode() << " " << code << " " << attack << " " << defense << " "
-       << isEquipped() << " " << strength;
+    ss << typeCode() << " " << getCode() << " " << fixed << setprecision(2)
+       << attack << " " << defense << " " << isEquipped() << " " << strength;
 
     return ss.str();
   }
@@ -151,9 +151,11 @@ public:
   string toString() const override {
     stringstream ss;
 
-    ss << getCode() << " " << code << " " << fixed << setprecision(2) << attack
-       << " " << defense << " " << isEquipped() << " " << strength << " "
-       << experience;
+    // ss << typeCode() << " " << getCode() << " " << fixed << setprecision(2)
+    //    << attack << " " << defense << " " << isEquipped() << " " << strength
+    //    << " " << experience;
+    //
+    ss << Soldier::toString() << " " << experience;
 
     return ss.str();
   }
