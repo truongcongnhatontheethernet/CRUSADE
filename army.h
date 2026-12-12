@@ -164,7 +164,31 @@ public:
     this->second = second;
   }
 
-  void run(ostream &os) {}
+  void run(ostream &os) {
+
+    stringstream ss;
+    first->print(os);
+    second->print(os);
+
+    int pFirst = 0;
+    int pSecond = 0;
+
+    int cntRound = 1;
+
+    Soldier *teamA, *teamB;
+    while (pFirst < first->getSoldier().size() &&
+           pSecond < second->getSoldier().size()) {
+
+      ss << "DUEL" << " " << cntRound << " ";
+
+      teamA = first->getSoldier()[pFirst];
+      teamB = second->getSoldier()[pSecond];
+
+      ss << teamA->getCode() <<
+
+          cntRound++;
+    }
+  }
 };
 
 #endif

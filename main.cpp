@@ -10,9 +10,13 @@ int main() {
 
   ifstream f(inFile, ios::in);
 
-  Army first;
-  first.read(f);
-  first.print(cout);
+  Army *first = new Army();
+  first->read(f);
+  first->print(cout);
+
+  Army *second = new Army();
+  second->read(f);
+  second->print(cout);
 
   return 0;
 }
