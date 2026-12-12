@@ -25,7 +25,6 @@ public:
   Army() {
     name = "";
     general = nullptr;
-    soldiers.resize(0);
   };
   ~Army() {
     delete general;
@@ -33,72 +32,92 @@ public:
       delete i;
   }
 
-  void readSoldierStats(const char *buff, string &code, double &attack,
-                        double &defense, bool &equipped, int &strength)
+  // void readSoldierStats(const char *buff, string &code, double &attack,
+  //                       double &defense, bool &equipped, int &strength,
+  //                       double &experience)
 
-  {
-    char t[LEN];
-    char *seg;
-    strcpy(t, buff);
+  // {
+  //   char t[LEN];
+  //   char *seg;
+  //   strcpy(t, buff);
 
-    seg = (strtok(t, delim));
-    if (seg)
-      code = string(seg);
-    else
-      code = "";
-    attack = stof(strtok(NULL, delim));
-    defense = stof(strtok(NULL, delim));
-    equipped = (strcmp(strtok(NULL, delim), "YES") == 0) ? true : false;
-    strength = stoi(strtok(NULL, delim));
-  }
+  //   seg = strtok(t, delim);
+  //   seg = (strtok(NULL, delim));
+  //   if (seg)
+  //     code = string(seg);
+  //   else
+  //     code = "";
+  //   attack = stof(strtok(NULL, delim));
+  //   defense = stof(strtok(NULL, delim));
+  //   equipped = (strcmp(strtok(NULL, delim), "YES") == 0) ? true : false;
+  //   strength = stoi(strtok(NULL, delim));
+  //   seg = strtok(NULL, delim);
+
+  //   if (strcmp(seg, generalType) == 0) {
+  //     experience = stof(seg);
+  //   }
+
+  //     // allocate objects in this class
+  // }
   // read instead of rule of the big three
+
+  void resetSS(stringstream &is) {
+    is.clear();
+    is.str("");
+  }
+
   void read(istream &is) {
     Soldier *newRecruit = nullptr;
 
-    char buff[LEN];
-    char *pN = nullptr;
+    stringstream ss;
+    string line;
+
     int n = 0;
-    string code;
-    double attack;
-    double defense;
-    bool equipped;
-    int strength;
+    string code = "";
+    double attack = 0;
+    double defense = 0;
+    bool equipped = false;
+    string strEquipped = "";
+    int strength = 0;
 
-    if (is.getline(buff, LEN, '\n')) {
+    if (getline(is, line)) {
 
-      cout << buff;
+      int posN = line.rfind(" ") + 1;
 
-      pN = buff + strlen(buff);
-      while (*pN != ' ')
-        pN--;
-
-      *pN = NULL_TERMINATOR;
-      name = string(buff);
-
-      pN++;
-      n = stoi(pN);
+      name = line.substr(0, posN - 2 + 1);
+      ss.str(line.substr(posN, line.size() - posN));
+      ss >> n;
     }
     // read general's info
-    if (is.getline(buff, LEN, '\n')) {
-      double experience;
-      strtok(buff, delim);
-      readSoldierStats(buff, code, attack, defense, equipped, strength);
-      experience = stof(strtok(NULL, delim));
+    if (getline(is, line)) {
+      resetSS(ss);
 
+      ss.str(line);
+      double experience = 0;
+
+      ss >> code >> std::ws;
+      ss >> code >> attack >> defense >> strEquipped >> strength >> experience;
+
+      equipped = (strEquipped == "YES") ? true : false;
+
+      if (general)
+        delete general;
       general =
           new General(code, attack, defense, equipped, strength, experience);
+      n--;
     }
 
-    n--;
     while (n--) {
-      is.getline(buff, LEN, '\n');
+      if (!getline(is, line))
+        break;
+      resetSS(ss);
+      ss.str(line);
       newRecruit = nullptr;
-      char t[LEN];
       char type;
-      strcpy(t, buff);
-      type = *strtok(t, delim);
+      ss >> type;
 
-      readSoldierStats(buff, code, attack, defense, equipped, strength);
+      ss >> code >> attack >> defense >> strEquipped >> strength;
+      equipped = (strEquipped == "YES") ? true : false;
 
       if (type == types[0])
         newRecruit = new Valiant(code, attack, defense, equipped, strength);
@@ -117,8 +136,9 @@ public:
 
     ss << name << " " << size() << "\n";
 
-    for (int i = 0; i < size(); i++) {
-      ss << soldiers[i]->toString();
+    ss << general->toString() << "\n";
+    for (int i = 0; i < soldiers.size(); i++) {
+      ss << soldiers[i]->toString() << "\n";
     }
 
     os << ss.str();

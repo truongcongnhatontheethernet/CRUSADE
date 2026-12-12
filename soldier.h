@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <iomanip>
+#include <iostream>
 #include <sstream>
 #include <string>
 
@@ -18,6 +19,12 @@ const int k = 3;     // scale up both stats. for knight
 
 const float h[] = {.5, 1, 1.5, 2}; // factor of general's experience
 const int p = 30; // number of points decreased after every won battles
+// const int v = 2;     // scale up valiant's defense
+// const float a = 2.5; // scale up archer's attack
+// const int k = 2;     // scale up both stats. for knight
+
+// const float h[] = {.5, 1, 2, 2.5}; // factor of general's experience
+// const int p = 15; // number of points decreased after every won battles
 
 class Soldier {
 
@@ -57,9 +64,12 @@ public:
   // calculate actual combat capability
   // check this function correctness?
   void applyGeneral(double generalFactor) {
+    attack *= generalFactor;
+    defense *= generalFactor;
     if (isEquipped()) {
-      attack *= attackFactor() * generalFactor;
-      defense *= defenseFactor() * generalFactor;
+
+      attack *= attackFactor();
+      defense *= defenseFactor();
     }
   }
 
@@ -77,7 +87,14 @@ public:
     stringstream ss;
 
     ss << typeCode() << " " << getCode() << " " << fixed << setprecision(2)
-       << attack << " " << defense << " " << isEquipped() << " " << strength;
+       << attack << " " << defense << " ";
+
+    if (isEquipped())
+      ss << "YES";
+    else
+      ss << "NO";
+
+    ss << " " << strength;
 
     return ss.str();
   }
