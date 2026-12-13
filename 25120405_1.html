@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siege of Jerusalem (1099) — First Crusade Battle Simulator (25120405)</title>
+  <!-- Fonts loaded from the Internet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0e0c0a;
+      --bg-stone: #171310;
+      --bg-card: #211b16;
+      --bg-card-elev: #2a221c;
+      --border-gold: rgba(212, 168, 83, 0.30);
+      --border-gold-strong: rgba(240, 200, 114, 0.72);
+      --gold: #d4a853;
+      --gold-bright: #f5d487;
+      --parchment: #f5ebd6;
+      --muted: #ab9c86;
+
+      /* Army A: Crusaders (Kingdom of Jerusalem — Crimson, Ivory & Heraldic Gold) */
+      --crusader-primary: #b91c1c;
+      --crusader-deep: #6b1111;
+      --crusader-glow: rgba(185, 28, 28, 0.48);
+      --crusader-soft: rgba(185, 28, 28, 0.18);
+      --crusader-light: #fca5a5;
+
+      /* Army B: Fatimid Caliphate of Egypt (Emerald Jade, Lapis & Caliphal Gold) */
+      --fatimid-primary: #0f766e;
+      --fatimid-deep: #0b4a45;
+      --fatimid-glow: rgba(16, 185, 129, 0.42);
+      --fatimid-soft: rgba(16, 185, 129, 0.16);
+      --fatimid-light: #6ee7b7;
+
+      --success: #4ade80;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at top left, rgba(185, 28, 28, 0.10), transparent 48%),
+        radial-gradient(ellipse at top right, rgba(15, 118, 110, 0.12), transparent 48%),
+        radial-gradient(circle at 50% 100%, rgba(212, 168, 83, 0.08), transparent 60%),
+        var(--bg-deep);
+      color: var(--parchment);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .font-display { font-family: 'Cinzel Decorative', 'Cinzel', serif; }
+    .font-medieval { font-family: 'Cinzel', serif; }
+
+    /* ================= TOP HEADER ================= */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 22px;
+      background: linear-gradient(180deg, rgba(28, 22, 17, 0.97), rgba(16, 13, 10, 0.95));
+      border-bottom: 1px solid var(--border-gold-strong);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #2d231a, #17120d);
+      border: 1px solid var(--border-gold-strong);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 0 18px rgba(212, 168, 83, 0.28);
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .brand-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(212, 168, 83, 0.11);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .status-dot.demo {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, #2c231c, #1a1410);
+      color: var(--parchment);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, #3c2f25, #241c16);
+      transform: translateY(-1px);
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #e0b55c, #9c7224);
+      color: #161009;
+      border-color: #f8de9c;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ecc570, #b3832b);
+    }
+
+    .btn.active-speed {
+      border-color: var(--gold-bright);
+      background: rgba(212, 168, 83, 0.24);
+      color: var(--gold-bright);
+    }
+
+    /* ================= MAIN 3-COLUMN LAYOUT ================= */
+    .main-layout {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 300px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* ================= SIDE ARMY PANELS ================= */
+    .army-panel {
+      background: linear-gradient(180deg, rgba(28, 22, 18, 0.95), rgba(18, 14, 11, 0.97));
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .army-panel.crusader { border-top: 3px solid var(--crusader-primary); }
+    .army-panel.fatimid  { border-top: 3px solid var(--fatimid-primary); }
+
+    .army-header {
+      padding: 13px 14px 12px;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.18);
+      display: flex;
+      gap: 11px;
+      align-items: center;
+    }
+    .army-panel.crusader .army-header {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.24), transparent 72%);
+    }
+    .army-panel.fatimid .army-header {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.28), transparent 72%);
+    }
+
+    .faction-emblem-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(14, 11, 9, 0.72);
+      border: 1px solid var(--border-gold);
+      display: grid;
+      place-items: center;
+      padding: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .faction-emblem-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .army-header-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .faction-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .crusader .faction-tag { color: var(--crusader-light); }
+    .fatimid  .faction-tag { color: var(--fatimid-light); }
+
+    .army-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .army-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 0 14px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(212, 168, 83, 0.14);
+    }
+
+    .army-count-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--parchment);
+      white-space: nowrap;
+    }
+
+    .roster-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 675px;
+      overflow-y: auto;
+    }
+
+    .roster-list::-webkit-scrollbar,
+    .chronicle-list::-webkit-scrollbar { width: 6px; }
+    .roster-list::-webkit-scrollbar-thumb,
+    .chronicle-list::-webkit-scrollbar-thumb {
+      background: rgba(212, 168, 83, 0.3);
+      border-radius: 6px;
+    }
+
+    .unit-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 168, 83, 0.16);
+      border-radius: 10px;
+      padding: 8px 9px;
+      transition: all 0.25s ease;
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .unit-card.is-general {
+      border-color: rgba(245, 212, 135, 0.45);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.13), var(--bg-card));
+    }
+
+    .unit-card.active {
+      transform: scale(1.02);
+      z-index: 2;
+    }
+    .crusader .unit-card.active {
+      border-color: var(--crusader-light);
+      box-shadow: 0 0 18px var(--crusader-glow);
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.26), #231816);
+    }
+    .fatimid .unit-card.active {
+      border-color: var(--fatimid-light);
+      box-shadow: 0 0 18px var(--fatimid-glow);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.28), #14221f);
+    }
+
+    .unit-card.fallen {
+      opacity: 0.42;
+      filter: grayscale(0.8);
+      border-style: dashed;
+    }
+    .unit-card.fallen .unit-code { text-decoration: line-through; }
+
+    .unit-thumb {
+      width: 46px;
+      height: 54px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background: #14100d;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .unit-thumb img.portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .unit-thumb .class-icon-mini {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      background: rgba(14, 10, 8, 0.88);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 2px;
+    }
+
+    .unit-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .unit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+
+    .unit-id-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .type-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .type-AG { background: #d4a853; color: #191108; }
+    .type-V  { background: #3b82f6; color: #fff; }
+    .type-A  { background: #10b981; color: #052e16; }
+    .type-K  { background: #f97316; color: #fff; }
+
+    .unit-code {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equip-pill {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .equip-yes {
+      background: rgba(245, 212, 135, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 212, 135, 0.45);
+    }
+    .equip-no {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .unit-role {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unit-stats-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    .mini-stat {
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 4px;
+      padding: 2px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mini-stat span:first-child { color: var(--muted); font-size: 9px; }
+    .mini-stat span:last-child { font-weight: 700; color: var(--parchment); }
+
+    /* ================= CENTER BATTLEFIELD STAGE ================= */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .arena-wrapper {
+      position: relative;
+      height: 410px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-gold-strong);
+      background: #140f0c;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+      user-select: none;
+    }
+
+    /* Historical Painting Backdrop (Loaded from Wikimedia Commons) */
+    .arena-backdrop {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 35%;
+      filter: brightness(0.55) contrast(1.1) saturate(0.95);
+      transition: background-image 0.6s ease, filter 0.5s ease, transform 0.3s ease;
+      transform: scale(1.03);
+    }
+
+    .arena-backdrop.general-duel {
+      filter: brightness(0.52) contrast(1.2) saturate(1.15) sepia(0.18);
+    }
+
+    /* Warm sunlit desert vignette & ground mist */
+    .arena-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 42%, transparent 25%, rgba(12, 9, 7, 0.78) 100%),
+        linear-gradient(180deg, rgba(16, 12, 9, 0.62) 0%, transparent 28%, transparent 62%, rgba(20, 14, 10, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    /* Ground horizon line */
+    .arena-ground-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 62px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(245, 212, 135, 0.35), transparent);
+      pointer-events: none;
+    }
+
+    /* Internet Battlefield Props (Siege Tower, Banners, Citadel) */
+    .prop-object {
+      position: absolute;
+      bottom: 64px;
+      pointer-events: none;
+      opacity: 0.78;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+      transition: transform 0.3s ease;
+    }
+    .prop-siege-tower {
+      left: 22px;
+      width: 96px;
+      height: 96px;
+    }
+    .prop-crusader-banner {
+      left: 112px;
+      bottom: 68px;
+      width: 58px;
+      height: 58px;
+      animation: bannerSway 3.4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .prop-citadel {
+      right: 22px;
+      width: 94px;
+      height: 94px;
+    }
+    .prop-fatimid-banner {
+      right: 114px;
+      bottom: 68px;
+      width: 54px;
+      height: 54px;
+      animation: bannerSway 3.8s ease-in-out infinite reverse;
+      transform-origin: bottom center;
+    }
+
+    @keyframes bannerSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    /* ================= ANIMATED FIGHTER GAME OBJECTS ================= */
+    .fighter-actor {
+      position: absolute;
+      bottom: 58px;
+      width: 158px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      will-change: transform, left, opacity;
+      z-index: 12;
+    }
+
+    .fighter-crown {
+      width: 34px;
+      height: 34px;
+      margin-bottom: -6px;
+      z-index: 5;
+      filter: drop-shadow(0 0 10px rgba(245, 212, 135, 0.9));
+      display: none;
+      animation: floatSlow 2.2s ease-in-out infinite;
+    }
+    .fighter-actor.is-general .fighter-crown { display: block; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .fighter-nameplate {
+      font-family: 'Cinzel', serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(14, 10, 8, 0.88);
+      border: 1px solid var(--border-gold-strong);
+      color: var(--parchment);
+      margin-bottom: 7px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      z-index: 4;
+    }
+    .fighter-actor.side-a .fighter-nameplate { border-color: rgba(252, 165, 165, 0.8); }
+    .fighter-actor.side-b .fighter-nameplate { border-color: rgba(110, 231, 183, 0.8); }
+
+    .fighter-token-wrap {
+      position: relative;
+      width: 116px;
+      height: 142px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Equipped / General Aura Ring */
+    .fighter-aura {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .fighter-actor.equipped .fighter-aura {
+      opacity: 1;
+      background: radial-gradient(circle, rgba(245, 212, 135, 0.32), transparent 68%);
+    }
+    .fighter-actor.is-general .fighter-aura {
+      opacity: 1;
+      background: radial-gradient(circle, rgba(245, 212, 135, 0.56), transparent 72%);
+      animation: pulseAura 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Ornate Heraldic Portrait Medallion */
+    .fighter-portrait-frame {
+      width: 108px;
+      height: 132px;
+      border-radius: 54px 54px 18px 18px;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      background: #1a1410;
+      position: relative;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.75);
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+    .fighter-actor.side-a .fighter-portrait-frame {
+      border-color: #ef4444;
+      box-shadow: 0 0 22px rgba(185, 28, 28, 0.5), 0 12px 26px rgba(0, 0, 0, 0.75);
+    }
+    .fighter-actor.side-b .fighter-portrait-frame {
+      border-color: #10b981;
+      box-shadow: 0 0 22px rgba(15, 118, 110, 0.5), 0 12px 26px rgba(0, 0, 0, 0.75);
+    }
+    .fighter-actor.is-general .fighter-portrait-frame {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 28px rgba(245, 212, 135, 0.65), 0 14px 28px rgba(0, 0, 0, 0.8);
+    }
+
+    .fighter-portrait-frame img.actor-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    /* Fallen Skull Overlay (from game-icons.net) */
+    .fighter-fallen-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 8, 8, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .fighter-fallen-overlay img {
+      width: 58px;
+      height: 58px;
+      filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.8));
+    }
+    .fighter-actor.fallen-pose .fighter-portrait-frame {
+      filter: grayscale(0.9) brightness(0.65);
+    }
+    .fighter-actor.fallen-pose .fighter-fallen-overlay {
+      display: flex;
+    }
+
+    /* Floating Internet Weapon & Shield Sprites */
+    .fighter-weapon-obj {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      top: 24px;
+      z-index: 6;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+      transition: transform 0.2s ease;
+    }
+    .fighter-actor.side-a .fighter-weapon-obj {
+      right: -30px;
+      transform: rotate(16deg);
+    }
+    .fighter-actor.side-b .fighter-weapon-obj {
+      left: -30px;
+      transform: scaleX(-1) rotate(16deg);
+    }
+
+    .fighter-shield-obj {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      bottom: -6px;
+      z-index: 6;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+    }
+    .fighter-actor.side-a .fighter-shield-obj { left: -18px; }
+    .fighter-actor.side-b .fighter-shield-obj { right: -18px; }
+
+    /* Ground shadow under fighter */
+    .fighter-shadow {
+      width: 96px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72), transparent 72%);
+      margin-top: 2px;
+    }
+
+    /* Real-time Canvas VFX Layer (Arrows, Sparks, Dust, Floating Stats) */
+    #vfxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Arena Top HUD Overlay */
+    .arena-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 25;
+      gap: 10px;
+    }
+
+    .team-banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .team-banner-pill img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+    .pill-crusader {
+      background: rgba(127, 29, 29, 0.82);
+      border: 1px solid rgba(252, 165, 165, 0.55);
+      color: #fee2e2;
+    }
+    .pill-fatimid {
+      background: rgba(11, 74, 69, 0.85);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #d1fae5;
+    }
+
+    .round-banner {
+      background: rgba(16, 12, 9, 0.86);
+      border: 1px solid var(--border-gold-strong);
+      padding: 6px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+    .round-banner .round-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .arena-verdict {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      opacity: 0;
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.9px;
+      background: rgba(15, 11, 9, 0.92);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.72);
+      z-index: 26;
+    }
+    .arena-verdict.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .arena-verdict.win-a {
+      border-color: var(--crusader-light);
+      color: #fee2e2;
+      background: rgba(110, 18, 18, 0.94);
+    }
+    .arena-verdict.win-b {
+      border-color: var(--fatimid-light);
+      color: #d1fae5;
+      background: rgba(11, 74, 69, 0.94);
+    }
+    .arena-verdict.draw-duel {
+      border-color: var(--warn);
+      color: #fef08a;
+      background: rgba(88, 56, 12, 0.94);
+    }
+
+    /* ================= PLAYBACK BAR ================= */
+    .playback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-stone);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+    }
+    .playback-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--crusader-primary), var(--gold-bright), var(--fatimid-primary));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* ================= LIVE DUELIST STAT HUD ================= */
+    .duel-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .duelist-card {
+      background: linear-gradient(180deg, #221b16, #16120e);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .duelist-card.crusader { border-left: 4px solid var(--crusader-primary); }
+    .duelist-card.fatimid  { border-right: 4px solid var(--fatimid-primary); }
+
+    .duelist-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: top center;
+      border: 1.5px solid var(--gold);
+      background: #14100d;
+      flex-shrink: 0;
+    }
+
+    .duelist-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .duelist-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .duelist-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-row { display: flex; flex-direction: column; gap: 4px; }
+    .stat-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .stat-label-row span:first-child { color: var(--muted); font-weight: 600; }
+    .stat-label-row span:last-child { font-weight: 700; color: var(--parchment); }
+
+    .stat-bar-bg {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-atk { background: linear-gradient(90deg, #dc2626, #f59e0b); }
+    .bar-def { background: linear-gradient(90deg, #0d9488, #38bdf8); }
+
+    .duelist-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .meta-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--parchment);
+    }
+
+    .vs-medallion {
+      align-self: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5d487, #7d571c);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(212, 168, 83, 0.38);
+      border: 2px solid rgba(255, 240, 200, 0.65);
+      padding: 9px;
+    }
+    .vs-medallion img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* ================= WAR CHRONICLE LOG ================= */
+    .chronicle-box {
+      background: var(--bg-stone);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .chronicle-header {
+      padding: 10px 15px;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .chronicle-list {
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .log-entry:hover {
+      background: rgba(212, 168, 83, 0.10);
+      border-color: rgba(212, 168, 83, 0.25);
+    }
+    .log-entry.current {
+      background: rgba(212, 168, 83, 0.18);
+      border-color: var(--gold-bright);
+    }
+    .log-round { font-weight: 700; color: var(--gold); min-width: 68px; }
+    .log-outcome {
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .out-a { background: var(--crusader-soft); color: var(--crusader-light); border: 1px solid rgba(185, 28, 28, 0.45); }
+    .out-b { background: var(--fatimid-soft); color: var(--fatimid-light); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .out-none { background: rgba(251, 191, 36, 0.14); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    /* ================= FINAL VICTORY MODAL ================= */
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 6, 5, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .result-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .result-modal {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(180deg, #251d17, #14100c);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px 26px 22px;
+      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.85);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-crest {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: rgba(15, 11, 8, 0.75);
+      border: 1.5px solid var(--border-gold-strong);
+      padding: 8px;
+      display: grid;
+      place-items: center;
+    }
+    .modal-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .result-kicker {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .result-title {
+      text-align: center;
+      font-size: 27px;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+    .result-subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .survivors-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+    }
+    .survivors-table th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-gold-strong);
+      color: var(--gold-bright);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .survivors-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+    }
+    .surv-unit-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .surv-unit-cell img {
+      width: 32px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: top center;
+      border: 1px solid var(--border-gold);
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hidden-file-input { display: none; }
+
+    @media (max-width: 1180px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .roster-list { max-height: 260px; }
+    }
+    @media (max-width: 680px) {
+      .duel-hud { grid-template-columns: 1fr; }
+      .vs-medallion { margin: -4px auto; }
+      .arena-wrapper { height: 340px; }
+      .prop-object { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-crest">
+        <img
+          src="https://commons.wikimedia.org/wiki/Special:FilePath/Arms_of_the_Kingdom_of_Jerusalem_(Or,_a_cross_argent).svg"
+          alt="Kingdom of Jerusalem Crest"
+          onerror="this.src='https://api.iconify.design/game-icons/templar-shield.svg?color=%23f5d487'"
+        />
+      </div>
+      <div>
+        <h1 class="font-display">Siege of Jerusalem &bull; 1099</h1>
+        <div class="brand-sub">First Crusade: Crusaders vs. Fatimid Egypt &bull; OOP Chronicle &bull; MSSV 25120405</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="status-pill" id="sourcePill">
+        <span class="status-dot" id="sourceDot"></span>
+        <span id="sourceLabel">Loading output.txt...</span>
+      </div>
+      <button class="btn" id="btnAudio" title="Toggle battle sound effects">🔇 Sound: Off</button>
+      <button class="btn" id="btnLoadFile" title="Load a custom output.txt file">📂 Load output.txt</button>
+      <input type="file" id="fileInput" class="hidden-file-input" accept=".txt" />
+    </div>
+  </header>
+
+  <!-- ================= MAIN 3-COLUMN WORKSPACE ================= -->
+  <main class="main-layout">
+    <!-- Left Army (Army A — Crusaders) -->
+    <section class="army-panel crusader">
+      <div class="army-header">
+        <div class="faction-emblem-box">
+          <img
+            src="https://commons.wikimedia.org/wiki/Special:FilePath/Arms_of_the_Kingdom_of_Jerusalem_(Or,_a_cross_argent).svg"
+            alt="Crusader Arms"
+            onerror="this.src='https://api.iconify.design/game-icons/templar-shield.svg?color=%23fca5a5'"
+          />
+        </div>
+        <div class="army-header-info">
+          <div class="faction-tag">Army A &bull; First Crusade</div>
+          <div class="army-name font-medieval" id="armyAName">Crusader Host</div>
+        </div>
+      </div>
+      <div class="army-meta">
+        <span id="armyAGenInfo">General: —</span>
+        <span class="army-count-badge" id="armyACount">0 / 0</span>
+      </div>
+      <div class="roster-list" id="rosterA"></div>
+    </section>
+
+    <!-- Center Stage -->
+    <section class="center-stage">
+      <!-- Battlefield Arena (Internet Historical Art + Internet Game Objects + Real-time Canvas VFX) -->
+      <div class="arena-wrapper" id="arenaWrapper">
+        <div class="arena-backdrop" id="arenaBackdrop"></div>
+        <div class="arena-vignette"></div>
+        <div class="arena-ground-line"></div>
+
+        <!-- Internet Battlefield Props (Game-Icons.net via Iconify CDN) -->
+        <img
+          class="prop-object prop-siege-tower"
+          src="https://api.iconify.design/game-icons/siege-tower.svg?color=%23d4a853"
+          alt="1099 Crusader Siege Tower"
+        />
+        <img
+          class="prop-object prop-crusader-banner"
+          src="https://api.iconify.design/game-icons/knight-banner.svg?color=%23ef4444"
+          alt="Crusader Banner"
+        />
+        <img
+          class="prop-object prop-citadel"
+          src="https://api.iconify.design/game-icons/swords-emblem.svg?color=%236ee7b7"
+          alt="Jerusalem Fatimid Garrison Emblem"
+        />
+        <img
+          class="prop-object prop-fatimid-banner"
+          src="https://commons.wikimedia.org/wiki/Special:FilePath/Ja%27afar_ibn_Fallah.png?width=220"
+          alt="Fatimid Commander Banner"
+          onerror="this.src='https://api.iconify.design/game-icons/crown.svg?color=%236ee7b7'"
+        />
+
+        <!-- Animated Fighter A (Crusader Champion) -->
+        <div class="fighter-actor side-a" id="actorA" style="left: 16%;">
+          <img class="fighter-crown" src="https://api.iconify.design/game-icons/crown.svg?color=%23f5d487" alt="General Crown" />
+          <div class="fighter-nameplate" id="actorALabel">—</div>
+          <div class="fighter-token-wrap">
+            <div class="fighter-aura"></div>
+            <div class="fighter-portrait-frame">
+              <img class="actor-img" id="actorAImg" src="" alt="Crusader Fighter" />
+              <div class="fighter-fallen-overlay">
+                <img src="https://api.iconify.design/game-icons/crowned-skull.svg?color=%23f87171" alt="Fallen" />
+              </div>
+            </div>
+            <img class="fighter-weapon-obj" id="actorAWeapon" src="" alt="Weapon" />
+            <img class="fighter-shield-obj" id="actorAShield" src="" alt="Shield" />
+          </div>
+          <div class="fighter-shadow"></div>
+        </div>
+
+        <!-- Animated Fighter B (Fatimid Egyptian Champion) -->
+        <div class="fighter-actor side-b" id="actorB" style="left: 68%;">
+          <img class="fighter-crown" src="https://api.iconify.design/game-icons/crown.svg?color=%23f5d487" alt="General Crown" />
+          <div class="fighter-nameplate" id="actorBLabel">—</div>
+          <div class="fighter-token-wrap">
+            <div class="fighter-aura"></div>
+            <div class="fighter-portrait-frame">
+              <img class="actor-img" id="actorBImg" src="" alt="Fatimid Fighter" />
+              <div class="fighter-fallen-overlay">
+                <img src="https://api.iconify.design/game-icons/crowned-skull.svg?color=%23f87171" alt="Fallen" />
+              </div>
+            </div>
+            <img class="fighter-weapon-obj" id="actorBWeapon" src="" alt="Weapon" />
+            <img class="fighter-shield-obj" id="actorBShield" src="" alt="Shield" />
+          </div>
+          <div class="fighter-shadow"></div>
+        </div>
+
+        <!-- Real-time Canvas Particle & Projectile VFX Overlay -->
+        <canvas id="vfxCanvas" width="960" height="410"></canvas>
+
+        <!-- Top Arena Overlay -->
+        <div class="arena-overlay-top">
+          <div class="team-banner-pill pill-crusader">
+            <img src="https://api.iconify.design/game-icons/templar-shield.svg?color=%23fca5a5" alt="Cross" />
+            <span id="canvasTeamA">CRUSADERS</span>
+          </div>
+          <div class="round-banner">
+            <div class="round-num font-medieval" id="roundBannerText">PREPARING FOR THE ASSAULT</div>
+          </div>
+          <div class="team-banner-pill pill-fatimid">
+            <span id="canvasTeamB">FATIMID EGYPT</span>
+            <img src="https://api.iconify.design/game-icons/curvy-knife.svg?color=%236ee7b7" alt="Sabre" />
+          </div>
+        </div>
+
+        <div class="arena-verdict" id="arenaVerdict">DUEL RESULT</div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="playback-bar">
+        <div class="playback-group">
+          <button class="btn primary" id="btnPlayPause">⏸ Pause</button>
+          <button class="btn" id="btnPrev">⏮ Prev</button>
+          <button class="btn" id="btnNext">Next ⏭</button>
+          <button class="btn" id="btnReplay">↺ Replay</button>
+          <button class="btn" id="btnFinal">🏆 Result</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-track" id="progressTrack" title="Click to seek round">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span style="font-size: 11.5px; color: var(--muted); white-space: nowrap;" id="progressText">0 / 0</span>
+        </div>
+
+        <div class="playback-group">
+          <button class="btn speed-btn" data-speed="0.6">0.6x</button>
+          <button class="btn speed-btn active-speed" data-speed="1">1x</button>
+          <button class="btn speed-btn" data-speed="2">2x</button>
+          <button class="btn speed-btn" data-speed="3.5">3.5x</button>
+        </div>
+      </div>
+
+      <!-- Live Duelist Comparison Cards -->
+      <div class="duel-hud">
+        <!-- Active Crusader Fighter -->
+        <div class="duelist-card crusader">
+          <div class="duelist-head">
+            <img class="hud-avatar" id="hudAAvatar" src="" alt="Crusader Avatar" />
+            <div class="duelist-title-wrap">
+              <div class="duelist-name font-medieval" id="hudAName">—</div>
+              <div class="duelist-sub" id="hudARole">Awaiting duel...</div>
+            </div>
+            <span class="type-badge type-V" id="hudAType">—</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Attack (ATK)</span><span id="hudAAtkVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-atk" id="hudAAtkBar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Defense (DEF)</span><span id="hudADefVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-def" id="hudADefBar" style="width:0%"></div></div>
+          </div>
+          <div class="duelist-footer" id="hudAMeta"></div>
+        </div>
+
+        <div class="vs-medallion" title="Duel Clash">
+          <img src="https://api.iconify.design/game-icons/crossed-swords.svg?color=%23181108" alt="VS" />
+        </div>
+
+        <!-- Active Fatimid Fighter -->
+        <div class="duelist-card fatimid">
+          <div class="duelist-head">
+            <img class="hud-avatar" id="hudBAvatar" src="" alt="Fatimid Avatar" />
+            <div class="duelist-title-wrap">
+              <div class="duelist-name font-medieval" id="hudBName">—</div>
+              <div class="duelist-sub" id="hudBRole">Awaiting duel...</div>
+            </div>
+            <span class="type-badge type-V" id="hudBType">—</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Attack (ATK)</span><span id="hudBAtkVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-atk" id="hudBAtkBar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Defense (DEF)</span><span id="hudBDefVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-def" id="hudBDefBar" style="width:0%"></div></div>
+          </div>
+          <div class="duelist-footer" id="hudBMeta"></div>
+        </div>
+      </div>
+
+      <!-- War Chronicle Log -->
+      <div class="chronicle-box">
+        <div class="chronicle-header font-medieval">
+          <span>📜 Chronicle of Jerusalem (Click any duel to jump)</span>
+          <span id="chronicleCount">0 Duels</span>
+        </div>
+        <div class="chronicle-list" id="chronicleList"></div>
+      </div>
+    </section>
+
+    <!-- Right Army (Army B — Fatimid Caliphate of Egypt) -->
+    <section class="army-panel fatimid">
+      <div class="army-header">
+        <div class="faction-emblem-box">
+          <img
+            src="https://commons.wikimedia.org/wiki/Special:FilePath/Ja%27afar_ibn_Fallah.png?width=240"
+            alt="Fatimid Insignia"
+            onerror="this.src='https://api.iconify.design/game-icons/swords-emblem.svg?color=%236ee7b7'"
+          />
+        </div>
+        <div class="army-header-info">
+          <div class="faction-tag">Army B &bull; Fatimid Egypt</div>
+          <div class="army-name font-medieval" id="armyBName">Fatimid Garrison</div>
+        </div>
+      </div>
+      <div class="army-meta">
+        <span id="armyBGenInfo">General: —</span>
+        <span class="army-count-badge" id="armyBCount">0 / 0</span>
+      </div>
+      <div class="roster-list" id="rosterB"></div>
+    </section>
+  </main>
+
+  <!-- ================= FINAL VICTORY / DRAW MODAL ================= -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-modal">
+      <div class="modal-crest">
+        <img id="modalCrestImg" src="https://api.iconify.design/game-icons/crossed-swords.svg?color=%23f5d487" alt="Outcome Crest" />
+      </div>
+      <div class="result-kicker font-medieval">SIEGE OF JERUSALEM (1099) &bull; FINAL VERDICT</div>
+      <h2 class="result-title font-display" id="modalWinnerTitle">VICTORY</h2>
+      <p class="result-subtitle" id="modalSubtitle">The dust settles over the walls of the Holy City.</p>
+      <div id="modalSurvivorsWrap"></div>
+      <div class="result-actions">
+        <button class="btn primary" id="btnModalReplay">↺ Replay Siege</button>
+        <button class="btn" id="btnModalClose">Inspect Battlefield</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED INTERNET ASSETS (WIKIMEDIA COMMONS + GAME-ICONS VIA ICONIFY)
+    // =========================================================================
+    const BACKDROPS = {
+      normal: "https://commons.wikimedia.org/wiki/Special:FilePath/Taking_of_Jerusalem_by_the_Crusaders,_15th_July_1099.jpg?width=1280",
+      general: "https://commons.wikimedia.org/wiki/Special:FilePath/1099-07-15_Prise_de_J%C3%A9rusalem.jpg?width=1280"
+    };
+
+    const CRESTS = {
+      A: "https://commons.wikimedia.org/wiki/Special:FilePath/Arms_of_the_Kingdom_of_Jerusalem_(Or,_a_cross_argent).svg",
+      B: "https://commons.wikimedia.org/wiki/Special:FilePath/Ja%27afar_ibn_Fallah.png?width=260",
+      DRAW: "https://api.iconify.design/game-icons/crossed-swords.svg?color=%23f5d487"
+    };
+
+    // Historical artwork portraits (Wikimedia Commons) + Game Object Icons (Game-Icons.net via Iconify CDN)
+    const UNIT_ASSETS = {
+      A: {
+        AG: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Godefrey_of_Bouillon.jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/crown.svg?color=%23f5d487",
+          classIcon: "https://api.iconify.design/game-icons/crown.svg?color=%23f5d487",
+          weapon: "https://api.iconify.design/game-icons/broadsword.svg?color=%23f5d487",
+          shield: "https://api.iconify.design/game-icons/templar-shield.svg?color=%23f5d487"
+        },
+        V: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Gustave_Dor%C3%A9_-_Godfrey_Enters_Jerusalem.jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/closed-barbute.svg?color=%23fca5a5",
+          classIcon: "https://api.iconify.design/game-icons/closed-barbute.svg?color=%23fca5a5",
+          weapon: "https://api.iconify.design/game-icons/broadsword.svg?color=%23e5e7eb",
+          shield: "https://api.iconify.design/game-icons/templar-shield.svg?color=%23ef4444"
+        },
+        A: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Lazzaro_Tavarone-Balestrieri_genovesi.jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/bowman.svg?color=%236ee7b7",
+          classIcon: "https://api.iconify.design/game-icons/bowman.svg?color=%236ee7b7",
+          weapon: "https://api.iconify.design/game-icons/bowman.svg?color=%23f5d487",
+          shield: "https://api.iconify.design/game-icons/templar-shield.svg?color=%23fca5a5"
+        },
+        K: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Westminster_Knight.jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/cavalry.svg?color=%23fdba74",
+          classIcon: "https://api.iconify.design/game-icons/cavalry.svg?color=%23fdba74",
+          weapon: "https://api.iconify.design/game-icons/cavalry.svg?color=%23f5d487",
+          shield: "https://api.iconify.design/game-icons/templar-shield.svg?color=%23ef4444"
+        }
+      },
+      B: {
+        AG: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Horace_Vernet_-_Arab_Warrior_-_2017.202.12_-_Metropolitan_Museum_of_Art.jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/crown.svg?color=%236ee7b7",
+          classIcon: "https://api.iconify.design/game-icons/crown.svg?color=%23f5d487",
+          weapon: "https://api.iconify.design/game-icons/saber-slash.svg?color=%23f5d487",
+          shield: "https://api.iconify.design/game-icons/swords-emblem.svg?color=%23f5d487"
+        },
+        V: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Turkic_soldier,_clean-shaven,_in_cavalry_boots_with_a_sabre_hung_from_a_belt_with_officer%27s_pendants._Fatimid_Egypt,_11th-12th_century_(Museum_of_Islamic_Art,_inv._13703,_Cairo,_Egypt).jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/swords-emblem.svg?color=%236ee7b7",
+          classIcon: "https://api.iconify.design/game-icons/swords-emblem.svg?color=%236ee7b7",
+          weapon: "https://api.iconify.design/game-icons/curvy-knife.svg?color=%23e5e7eb",
+          shield: "https://api.iconify.design/game-icons/swords-emblem.svg?color=%2310b981"
+        },
+        A: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Horse_Archer_Miniature_with_Ottoman_Turkish_Poetry.webp?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/bowman.svg?color=%236ee7b7",
+          classIcon: "https://api.iconify.design/game-icons/bowman.svg?color=%236ee7b7",
+          weapon: "https://api.iconify.design/game-icons/bowman.svg?color=%236ee7b7",
+          shield: "https://api.iconify.design/game-icons/curvy-knife.svg?color=%236ee7b7"
+        },
+        K: {
+          portrait: "https://commons.wikimedia.org/wiki/Special:FilePath/Christian_adolf_schreyer,_guerriero_arabo,_1880-90_ca.jpg?width=420",
+          fallbackIcon: "https://api.iconify.design/game-icons/cavalry.svg?color=%236ee7b7",
+          classIcon: "https://api.iconify.design/game-icons/cavalry.svg?color=%23fdba74",
+          weapon: "https://api.iconify.design/game-icons/cavalry.svg?color=%236ee7b7",
+          shield: "https://api.iconify.design/game-icons/swords-emblem.svg?color=%2310b981"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. FIRST CRUSADE — SIEGE OF JERUSALEM (1099) HISTORICAL LORE MAPPING
+    // =========================================================================
+    const FAMOUS_FIGURES = {
+      GODFREY:   { title: 'Godfrey of Bouillon', epithet: 'Defender of the Holy Sepulchre' },
+      RAYMOND:   { title: 'Raymond IV of Toulouse', epithet: 'Count of Saint-Gilles' },
+      TANCRED:   { title: 'Tancred of Hauteville', epithet: 'Prince of Galilee' },
+      ROBERT:    { title: 'Robert II of Normandy', epithet: 'Duke of Normandy' },
+      FLANDERS:  { title: 'Robert II of Flanders', epithet: 'Lance of Christendom' },
+      GASTON:    { title: 'Gaston IV of Béarn', epithet: 'Master of Siege Engines' },
+      EMBRIACO:  { title: 'Guglielmo Embriaco', epithet: 'Genoese Commander' },
+      BOHEMOND:  { title: 'Bohemond of Taranto', epithet: 'Norman Crusader Lord' },
+      BALDWIN:   { title: 'Baldwin of Boulogne', epithet: 'Future King of Jerusalem' },
+      IFTIKHAR:  { title: 'Iftikhar al-Dawla', epithet: 'Fatimid Governor of Jerusalem' },
+      AFDAL:     { title: 'Al-Afdal Shahanshah', epithet: 'Grand Vizier of Fatimid Egypt' },
+      SUDANESE:  { title: 'Sudanese Royal Guard', epithet: 'Elite Fatimid Infantry' },
+      FURSAN:    { title: 'Fatimid Fursan', epithet: 'Armored Egyptian Cavalry' },
+      MAMLUK:    { title: 'Cairo Ghulam Guard', epithet: 'Heavy Egyptian Lancer' }
+    };
+
+    const UNIT_LORE = {
+      A: {
+        AG: { name: 'Crusader Lord', fallback: 'Godfrey of Bouillon', desc: 'Supreme General (AG)' },
+        V:  { name: 'Crusader Men-at-Arms', fallback: 'Norman Heavy Footman', desc: 'Valiant (V)' },
+        A:  { name: 'Genoese Crossbowman', fallback: 'Siege Sharpshooter', desc: 'Archer (A)' },
+        K:  { name: 'Frankish Heavy Knight', fallback: 'Mounted Crusader Lancer', desc: 'Knight (K)' }
+      },
+      B: {
+        AG: { name: 'Fatimid Governor', fallback: 'Iftikhar al-Dawla', desc: 'Supreme General (AG)' },
+        V:  { name: 'Fatimid Citadel Guard', fallback: 'Sudanese Heavy Infantry', desc: 'Valiant (V)' },
+        A:  { name: 'Egyptian Composite Archer', fallback: 'Tower of David Bowman', desc: 'Archer (A)' },
+        K:  { name: 'Fatimid Fursan Cavalry', fallback: 'Cairo Heavy Horseman', desc: 'Knight (K)' }
+      }
+    };
+
+    function getUnitDisplayInfo(unit, side) {
+      const upper = (unit.code || '').toUpperCase();
+      for (const key of Object.keys(FAMOUS_FIGURES)) {
+        if (upper.includes(key)) {
+          return {
+            historicalName: FAMOUS_FIGURES[key].title,
+            roleLine: `${FAMOUS_FIGURES[key].epithet} • ${UNIT_LORE[side][unit.type]?.desc || unit.type}`
+          };
+        }
+      }
+      const lore = UNIT_LORE[side][unit.type] || { name: 'Warrior', fallback: '', desc: unit.type };
+      if (unit.type === 'AG') {
+        return {
+          historicalName: lore.fallback,
+          roleLine: `${lore.name} • General (AG)`
+        };
+      }
+      return {
+        historicalName: lore.name,
+        roleLine: `${lore.fallback} • ${lore.desc}`
+      };
+    }
+
+    function getUnitAsset(unit, side) {
+      const sidePack = UNIT_ASSETS[side] || UNIT_ASSETS.A;
+      return sidePack[unit.type] || sidePack.V;
+    }
+
+    // Built-in fallback demo (Siege of Jerusalem, July 15, 1099) if opened directly via file://
+    const DEMO_OUTPUT_TXT = `Crusader Army 5
+AG GODFREY 150.00 140.00 YES 96 6.50
+V TANCRED_01 125.00 220.00 YES 84
+A GENOESE_02 185.00 95.00 YES 75
+K RAYMOND_03 275.00 245.00 YES 92
+V FLANDERS_04 115.00 110.00 NO 72
+Fatimid Egypt 5
+AG IFTIKHAR 148.00 142.00 YES 94 6.00
+V SUDANESE_01 120.00 205.00 YES 82
+A CAIRO_02 190.00 90.00 YES 77
+K FURSAN_03 260.00 230.00 YES 89
+V GARRISON_04 130.00 185.00 YES 85
+BATTLE
+DUEL 1 TANCRED_01 SUDANESE_01 A 95.00 190.00
+DUEL 2 TANCRED_01 CAIRO_02 B 160.00 60.00
+DUEL 3 GENOESE_02 CAIRO_02 A 155.00 65.00
+DUEL 4 GENOESE_02 FURSAN_03 B 230.00 200.00
+DUEL 5 RAYMOND_03 FURSAN_03 A 245.00 215.00
+DUEL 6 RAYMOND_03 GARRISON_04 A 215.00 185.00
+DUEL 7 RAYMOND_03 IFTIKHAR A 185.00 155.00
+RESULT
+Crusader Army Win
+AG GODFREY 150.00 140.00 YES 96 6.50
+K RAYMOND_03 185.00 155.00 YES 92
+V FLANDERS_04 115.00 110.00 NO 72`;
+
+    // =========================================================================
+    // 3. ROBUST OUTPUT.TXT PARSER (MATCHES C++ ASSIGNMENT FORMAT)
+    // =========================================================================
+    function parseUnitLine(line) {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 6) return null;
+      const type = parts[0];
+      const code = parts[1];
+      const attack = parseFloat(parts[2]);
+      const defense = parseFloat(parts[3]);
+      const equipped = parts[4].toUpperCase() === 'YES';
+      const strength = parseInt(parts[5], 10);
+      const experience = parts.length >= 7 ? parseFloat(parts[6]) : null;
+      return {
+        type, code,
+        initialAttack: attack,
+        initialDefense: defense,
+        attack, defense,
+        equipped, strength, experience
+      };
+    }
+
+    function parseArmyHeader(line) {
+      const trimmed = line.trim();
+      const lastSpace = trimmed.lastIndexOf(' ');
+      if (lastSpace === -1) return { name: trimmed, count: 0 };
+      const name = trimmed.slice(0, lastSpace).trim();
+      const count = parseInt(trimmed.slice(lastSpace + 1).trim(), 10);
+      return { name, count: isNaN(count) ? 0 : count };
+    }
+
+    function parseOutputTxt(rawText) {
+      const lines = rawText
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      let idx = 0;
+
+      function readArmy() {
+        const header = parseArmyHeader(lines[idx++] || 'Army 0');
+        const units = [];
+        for (let i = 0; i < header.count && idx < lines.length; i++) {
+          const u = parseUnitLine(lines[idx++]);
+          if (u) units.push(u);
+        }
+        const general = units.find(u => u.type === 'AG') || units[0] || null;
+        const soldiers = units.filter(u => u !== general);
+        const fightOrder = [...soldiers, ...(general ? [general] : [])];
+        return { name: header.name, count: header.count, general, soldiers, fightOrder };
+      }
+
+      const armyA = readArmy();
+      const armyB = readArmy();
+
+      while (idx < lines.length && lines[idx].toUpperCase() !== 'BATTLE') idx++;
+      if (idx < lines.length && lines[idx].toUpperCase() === 'BATTLE') idx++;
+
+      const duels = [];
+      while (idx < lines.length && lines[idx].toUpperCase() !== 'RESULT') {
+        const parts = lines[idx++].split(/\s+/);
+        if (parts[0].toUpperCase() === 'DUEL' && parts.length >= 5) {
+          duels.push({
+            round: parseInt(parts[1], 10),
+            codeA: parts[2],
+            codeB: parts[3],
+            winner: parts[4].toUpperCase(),
+            newAtk: parts.length >= 6 ? parseFloat(parts[5]) : null,
+            newDef: parts.length >= 7 ? parseFloat(parts[6]) : null
+          });
+        }
+      }
+
+      if (idx < lines.length && lines[idx].toUpperCase() === 'RESULT') idx++;
+
+      let resultType = 'DRAW';
+      let winnerName = 'DRAW';
+      const survivors = [];
+
+      if (idx < lines.length) {
+        const firstResLine = lines[idx];
+        if (firstResLine.toUpperCase() === 'DRAW') {
+          resultType = 'DRAW';
+          winnerName = 'DRAW';
+          idx++;
+        } else {
+          const maybeUnit = parseUnitLine(firstResLine);
+          const isUnitDirect = maybeUnit && ['AG', 'V', 'A', 'K'].includes(maybeUnit.type) && !isNaN(maybeUnit.attack);
+
+          if (!isUnitDirect) {
+            winnerName = firstResLine.replace(/\s+Win$/i, '').trim();
+            idx++;
+            if (winnerName.toLowerCase() === armyA.name.toLowerCase()) resultType = 'A';
+            else if (winnerName.toLowerCase() === armyB.name.toLowerCase()) resultType = 'B';
+          }
+
+          while (idx < lines.length) {
+            const u = parseUnitLine(lines[idx++]);
+            if (u) survivors.push(u);
+          }
+
+          if (resultType === 'DRAW' && survivors.length > 0) {
+            const survGen = survivors.find(s => s.type === 'AG') || survivors[0];
+            if (armyA.general && survGen.code === armyA.general.code) {
+              resultType = 'A'; winnerName = armyA.name;
+            } else if (armyB.general && survGen.code === armyB.general.code) {
+              resultType = 'B'; winnerName = armyB.name;
+            } else if (duels.length > 0) {
+              const lastW = duels[duels.length - 1].winner;
+              if (lastW === 'A') { resultType = 'A'; winnerName = armyA.name; }
+              if (lastW === 'B') { resultType = 'B'; winnerName = armyB.name; }
+            }
+          }
+        }
+      }
+
+      let maxStat = 100;
+      [...armyA.fightOrder, ...armyB.fightOrder].forEach(u => {
+        maxStat = Math.max(maxStat, u.initialAttack, u.initialDefense);
+      });
+
+      return { armyA, armyB, duels, result: { type: resultType, winnerName, survivors }, maxStat };
+    }
+
+    function buildTimeline(data) {
+      const cloneUnit = (u) => ({ ...u, attack: u.initialAttack, defense: u.initialDefense, status: 'queued' });
+      const stateA = data.armyA.fightOrder.map(cloneUnit);
+      const stateB = data.armyB.fightOrder.map(cloneUnit);
+      const snapshots = [];
+
+      for (let i = 0; i < data.duels.length; i++) {
+        const d = data.duels[i];
+        const unitA = stateA.find(u => u.code === d.codeA && u.status !== 'fallen') || stateA.find(u => u.code === d.codeA);
+        const unitB = stateB.find(u => u.code === d.codeB && u.status !== 'fallen') || stateB.find(u => u.code === d.codeB);
+
+        const preA = stateA.map(u => ({ ...u }));
+        const preB = stateB.map(u => ({ ...u }));
+        const preFighterA = unitA ? { ...unitA } : null;
+        const preFighterB = unitB ? { ...unitB } : null;
+
+        if (d.winner === 'A') {
+          if (unitA) {
+            unitA.attack = d.newAtk !== null ? d.newAtk : unitA.attack;
+            unitA.defense = d.newDef !== null ? d.newDef : unitA.defense;
+          }
+          if (unitB) unitB.status = 'fallen';
+        } else if (d.winner === 'B') {
+          if (unitB) {
+            unitB.attack = d.newAtk !== null ? d.newAtk : unitB.attack;
+            unitB.defense = d.newDef !== null ? d.newDef : unitB.defense;
+          }
+          if (unitA) unitA.status = 'fallen';
+        } else {
+          if (unitA) unitA.status = 'fallen';
+          if (unitB) unitB.status = 'fallen';
+        }
+
+        snapshots.push({
+          duel: d,
+          preA, preB,
+          postA: stateA.map(u => ({ ...u })),
+          postB: stateB.map(u => ({ ...u })),
+          preFighterA, preFighterB,
+          postFighterA: unitA ? { ...unitA } : null,
+          postFighterB: unitB ? { ...unitB } : null
+        });
+      }
+
+      return { snapshots, finalA: stateA, finalB: stateB };
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO SYNTHESIZER (OPTIONAL SIEGE & STEEL SFX)
+    // =========================================================================
+    const SFX = {
+      enabled: false,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return false;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return true;
+      },
+      clash() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(135, now + 0.15);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.18);
+      },
+      arrow() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      },
+      fanfare() {
+        if (!this.ensure()) return;
+        const notes = [293.66, 369.99, 440.00, 587.33];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.11;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.38);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 5. REAL-TIME CANVAS VFX ENGINE (EMBERS, ARROWS, SLASH ARCS, SPARKS)
+    // =========================================================================
+    const vfxCanvas = document.getElementById('vfxCanvas');
+    const ctx = vfxCanvas.getContext('2d');
+
+    const embers = Array.from({ length: 42 }, () => ({
+      x: Math.random() * 960,
+      y: Math.random() * 410,
+      r: 1 + Math.random() * 2.2,
+      vx: -0.4 - Math.random() * 0.65,
+      vy: -0.35 - Math.random() * 0.45,
+      alpha: 0.2 + Math.random() * 0.55
+    }));
+
+    let sparks = [];
+    let projectiles = [];
+    let slashArcs = [];
+    let floatingTexts = [];
+    let screenShake = 0;
+
+    function spawnSparks(x, y, color, count = 26) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.2 + Math.random() * 7;
+        sparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2,
+          life: 1,
+          decay: 0.024 + Math.random() * 0.028,
+          color,
+          size: 2 + Math.random() * 3.2
+        });
+      }
+    }
+
+    function spawnSlash(x, y, color, dir = 1) {
+      slashArcs.push({ x, y, color, dir, life: 1 });
+    }
+
+    function spawnProjectiles(fromX, toX, y, color, count = 5) {
+      for (let i = 0; i < count; i++) {
+        projectiles.push({
+          startX: fromX,
+          targetX: toX,
+          y: y + (Math.random() * 34 - 17),
+          progress: -i * 0.11,
+          color
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1, vy: -1.05 });
+    }
+
+    function renderVfxFrame(isGenDuel) {
+      const W = vfxCanvas.width;
+      const H = vfxCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Drifting Jerusalem siege embers & desert dust
+      embers.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = W;
+        if (p.y < 0) p.y = H;
+        ctx.fillStyle = isGenDuel
+          ? `rgba(255, 168, 66, ${p.alpha})`
+          : `rgba(245, 212, 135, ${p.alpha * 0.65})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Arrows / Crossbow bolts
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.progress += 0.085;
+        if (p.progress < 0) continue;
+        if (p.progress >= 1) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+        const curX = p.startX + (p.targetX - p.startX) * p.progress;
+        const arcY = p.y - Math.sin(p.progress * Math.PI) * 62;
+        const dir = p.targetX > p.startX ? 1 : -1;
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(curX - dir * 22, arcY + 5);
+        ctx.lineTo(curX, arcY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Steel Slash Arcs
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        const sl = slashArcs[i];
+        sl.life -= 0.055;
+        if (sl.life <= 0) {
+          slashArcs.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sl.life;
+        ctx.strokeStyle = sl.color;
+        ctx.lineWidth = 5 * sl.life;
+        ctx.shadowColor = sl.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(sl.x, sl.y, 68 + (1 - sl.life) * 24, -0.75 * sl.dir, 0.75 * sl.dir, sl.dir < 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.24;
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Floating Stat / Defeat Text
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy;
+        ft.life -= 0.015;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.font = 'bold 14px Cinzel, serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(0,0,0,0.85)';
+        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 6. SIMULATION ENGINE & DOM CONTROLLER
+    // =========================================================================
+    let battleData = null;
+    let timeline = null;
+    let currentRoundIdx = 0;
+    let isPlaying = true;
+    let speed = 1;
+    let phase = 'approach';
+    let phaseElapsed = 0;
+    let clashTriggered = false;
+    let resolveTriggered = false;
+    let lastTimestamp = 0;
+
+    const PHASE_DURATIONS = {
+      approach: 850,
+      clash: 760,
+      resolve: 1180
+    };
+
+    const els = {
+      sourceDot: document.getElementById('sourceDot'),
+      sourceLabel: document.getElementById('sourceLabel'),
+      armyAName: document.getElementById('armyAName'),
+      armyBName: document.getElementById('armyBName'),
+      canvasTeamA: document.getElementById('canvasTeamA'),
+      canvasTeamB: document.getElementById('canvasTeamB'),
+      armyAGenInfo: document.getElementById('armyAGenInfo'),
+      armyBGenInfo: document.getElementById('armyBGenInfo'),
+      armyACount: document.getElementById('armyACount'),
+      armyBCount: document.getElementById('armyBCount'),
+      rosterA: document.getElementById('rosterA'),
+      rosterB: document.getElementById('rosterB'),
+      arenaWrapper: document.getElementById('arenaWrapper'),
+      arenaBackdrop: document.getElementById('arenaBackdrop'),
+      actorA: document.getElementById('actorA'),
+      actorB: document.getElementById('actorB'),
+      actorALabel: document.getElementById('actorALabel'),
+      actorBLabel: document.getElementById('actorBLabel'),
+      actorAImg: document.getElementById('actorAImg'),
+      actorBImg: document.getElementById('actorBImg'),
+      actorAWeapon: document.getElementById('actorAWeapon'),
+      actorBWeapon: document.getElementById('actorBWeapon'),
+      actorAShield: document.getElementById('actorAShield'),
+      actorBShield: document.getElementById('actorBShield'),
+      roundBannerText: document.getElementById('roundBannerText'),
+      arenaVerdict: document.getElementById('arenaVerdict'),
+      progressFill: document.getElementById('progressFill'),
+      progressText: document.getElementById('progressText'),
+      chronicleCount: document.getElementById('chronicleCount'),
+      chronicleList: document.getElementById('chronicleList'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPrev: document.getElementById('btnPrev'),
+      btnNext: document.getElementById('btnNext'),
+      btnReplay: document.getElementById('btnReplay'),
+      btnFinal: document.getElementById('btnFinal'),
+      btnAudio: document.getElementById('btnAudio'),
+      resultOverlay: document.getElementById('resultOverlay'),
+      modalCrestImg: document.getElementById('modalCrestImg'),
+      modalWinnerTitle: document.getElementById('modalWinnerTitle'),
+      modalSubtitle: document.getElementById('modalSubtitle'),
+      modalSurvivorsWrap: document.getElementById('modalSurvivorsWrap')
+    };
+
+    function bindActorVisuals(side, unit) {
+      const isA = side === 'A';
+      const actorEl = isA ? els.actorA : els.actorB;
+      const labelEl = isA ? els.actorALabel : els.actorBLabel;
+      const imgEl = isA ? els.actorAImg : els.actorBImg;
+      const wpnEl = isA ? els.actorAWeapon : els.actorBWeapon;
+      const shdEl = isA ? els.actorAShield : els.actorBShield;
+
+      if (!unit) {
+        actorEl.style.opacity = '0';
+        return;
+      }
+
+      const assets = getUnitAsset(unit, side);
+      actorEl.style.opacity = '1';
+      actorEl.classList.toggle('is-general', unit.type === 'AG');
+      actorEl.classList.toggle('equipped', !!unit.equipped);
+      actorEl.classList.remove('fallen-pose');
+
+      labelEl.textContent = `${unit.code} [${unit.type}]`;
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = assets.fallbackIcon; };
+      imgEl.src = assets.portrait;
+      wpnEl.src = assets.weapon;
+      shdEl.src = assets.shield;
+      shdEl.style.display = unit.equipped || unit.type === 'V' || unit.type === 'AG' ? 'block' : 'none';
+    }
+
+    function renderRoster(container, units, side, activeCode) {
+      container.innerHTML = '';
+      units.forEach(u => {
+        const info = getUnitDisplayInfo(u, side);
+        const assets = getUnitAsset(u, side);
+        const card = document.createElement('div');
+        card.className = 'unit-card' +
+          (u.type === 'AG' ? ' is-general' : '') +
+          (u.status === 'fallen' ? ' fallen' : '') +
+          (u.code === activeCode && u.status !== 'fallen' ? ' active' : '');
+
+        card.innerHTML = `
+          <div class="unit-thumb">
+            <img class="portrait" src="${assets.portrait}" alt="${u.code}" onerror="this.onerror=null;this.src='${assets.fallbackIcon}'" />
+            <img class="class-icon-mini" src="${assets.classIcon}" alt="${u.type}" />
+          </div>
+          <div class="unit-body">
+            <div class="unit-top">
+              <div class="unit-id-group">
+                <span class="type-badge type-${u.type}">${u.type}</span>
+                <span class="unit-code" title="${u.code}">${u.code}</span>
+              </div>
+              <span class="equip-pill ${u.equipped ? 'equip-yes' : 'equip-no'}">${u.equipped ? '⚔ EQUIP' : 'BASE'}</span>
+            </div>
+            <div class="unit-role" title="${info.historicalName} — ${info.roleLine}">${info.historicalName}</div>
+            <div class="unit-stats-mini">
+              <div class="mini-stat"><span>ATK</span><span>${u.attack.toFixed(1)}</span></div>
+              <div class="mini-stat"><span>DEF</span><span>${u.defense.toFixed(1)}</span></div>
+              <div class="mini-stat"><span>STR</span><span>${u.strength}</span></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateDuelistHUD(side, unit) {
+      const prefix = side === 'A' ? 'hudA' : 'hudB';
+      const avatarEl = document.getElementById(prefix + 'Avatar');
+      const nameEl = document.getElementById(prefix + 'Name');
+      const roleEl = document.getElementById(prefix + 'Role');
+      const typeEl = document.getElementById(prefix + 'Type');
+      const atkVal = document.getElementById(prefix + 'AtkVal');
+      const defVal = document.getElementById(prefix + 'DefVal');
+      const atkBar = document.getElementById(prefix + 'AtkBar');
+      const defBar = document.getElementById(prefix + 'DefBar');
+      const metaEl = document.getElementById(prefix + 'Meta');
+
+      if (!unit) {
+        nameEl.textContent = '—';
+        roleEl.textContent = 'No active unit';
+        return;
+      }
+
+      const info = getUnitDisplayInfo(unit, side);
+      const assets = getUnitAsset(unit, side);
+      avatarEl.onerror = () => { avatarEl.onerror = null; avatarEl.src = assets.fallbackIcon; };
+      avatarEl.src = assets.portrait;
+      nameEl.textContent = `${unit.code} — ${info.historicalName}`;
+      roleEl.textContent = info.roleLine;
+      typeEl.textContent = unit.type;
+      typeEl.className = `type-badge type-${unit.type}`;
+
+      atkVal.textContent = unit.attack.toFixed(2);
+      defVal.textContent = unit.defense.toFixed(2);
+      atkBar.style.width = `${Math.min(100, (unit.attack / battleData.maxStat) * 100)}%`;
+      defBar.style.width = `${Math.min(100, (unit.defense / battleData.maxStat) * 100)}%`;
+
+      metaEl.innerHTML = `
+        <span class="meta-chip">💪 STR: <b>${unit.strength}</b></span>
+        <span class="meta-chip">${unit.equipped ? '🛡️ Equipped: YES' : '👕 Equipped: NO'}</span>
+        ${unit.experience !== null ? `<span class="meta-chip">⭐ EXP: <b>${unit.experience.toFixed(2)}</b></span>` : ''}
+      `;
+    }
+
+    function renderChronicle() {
+      els.chronicleList.innerHTML = '';
+      els.chronicleCount.textContent = `${battleData.duels.length} Duels`;
+
+      battleData.duels.forEach((d, idx) => {
+        const row = document.createElement('div');
+        row.className = 'log-entry' + (idx === currentRoundIdx ? ' current' : '');
+        row.dataset.idx = idx;
+
+        let outClass = 'out-none';
+        let outText = 'MUTUAL FALL (NONE)';
+        if (d.winner === 'A') {
+          outClass = 'out-a';
+          outText = `${battleData.armyA.name} (A) • ${d.newAtk?.toFixed(2)}/${d.newDef?.toFixed(2)}`;
+        } else if (d.winner === 'B') {
+          outClass = 'out-b';
+          outText = `${battleData.armyB.name} (B) • ${d.newAtk?.toFixed(2)}/${d.newDef?.toFixed(2)}`;
+        }
+
+        row.innerHTML = `
+          <span class="log-round">DUEL #${d.round}</span>
+          <span style="flex:1;"><b>${d.codeA}</b> vs <b>${d.codeB}</b></span>
+          <span class="log-outcome ${outClass}">${outText}</span>
+        `;
+        row.addEventListener('click', () => jumpToRound(idx, false));
+        els.chronicleList.appendChild(row);
+      });
+    }
+
+    function highlightChronicle(idx) {
+      const items = els.chronicleList.querySelectorAll('.log-entry');
+      items.forEach((el, i) => {
+        el.classList.toggle('current', i === idx);
+        if (i === idx) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    }
+
+    function updateArmyCounters(listA, listB) {
+      const aliveA = listA.filter(u => u.status !== 'fallen').length;
+      const aliveB = listB.filter(u => u.status !== 'fallen').length;
+      els.armyACount.textContent = `${aliveA} / ${listA.length} Alive`;
+      els.armyBCount.textContent = `${aliveB} / ${listB.length} Alive`;
+    }
+
+    function showResultModal() {
+      const res = battleData.result;
+      if (res.type === 'DRAW') {
+        els.modalCrestImg.src = CRESTS.DRAW;
+        els.modalWinnerTitle.textContent = 'STALEMATE AT THE WALLS';
+        els.modalSubtitle.textContent = 'Both the Crusaders and the Fatimid defenders fell to the very last warrior.';
+        els.modalSurvivorsWrap.innerHTML = `<p style="text-align:center; color:var(--muted); margin: 14px 0;">No surviving soldiers remain on the battlefield.</p>`;
+      } else {
+        const side = res.type;
+        els.modalCrestImg.src = CRESTS[side];
+        els.modalWinnerTitle.textContent = `${res.winnerName.toUpperCase()} WINS!`;
+        els.modalSubtitle.textContent = side === 'A'
+          ? 'The Crusader banners rise above the walls of Jerusalem!'
+          : 'The Fatimid Caliphate holds the Holy City! Cairo’s banners stand unbroken!';
+
+        if (res.survivors.length > 0) {
+          let rows = res.survivors.map(u => {
+            const info = getUnitDisplayInfo(u, side);
+            const assets = getUnitAsset(u, side);
+            return `
+              <tr>
+                <td><span class="type-badge type-${u.type}">${u.type}</span></td>
+                <td>
+                  <div class="surv-unit-cell">
+                    <img src="${assets.portrait}" alt="${u.code}" onerror="this.onerror=null;this.src='${assets.fallbackIcon}'" />
+                    <div>
+                      <b>${u.code}</b><br>
+                      <span style="font-size:11px; color:var(--muted);">${info.historicalName}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>${u.attack.toFixed(2)}</td>
+                <td>${u.defense.toFixed(2)}</td>
+                <td>${u.equipped ? 'YES' : 'NO'}</td>
+                <td>${u.strength}</td>
+                <td>${u.experience !== null ? u.experience.toFixed(2) : '—'}</td>
+              </tr>
+            `;
+          }).join('');
+
+          els.modalSurvivorsWrap.innerHTML = `
+            <table class="survivors-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Unit / Historical Role</th>
+                  <th>ATK</th>
+                  <th>DEF</th>
+                  <th>Equip</th>
+                  <th>STR</th>
+                  <th>EXP</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        } else {
+          els.modalSurvivorsWrap.innerHTML = '';
+        }
+      }
+      els.resultOverlay.classList.add('open');
+      SFX.fanfare();
+    }
+
+    function jumpToRound(idx, autoContinue = true) {
+      if (!timeline || timeline.snapshots.length === 0) return;
+      currentRoundIdx = Math.max(0, Math.min(idx, timeline.snapshots.length - 1));
+      phase = 'approach';
+      phaseElapsed = 0;
+      clashTriggered = false;
+      resolveTriggered = false;
+      els.arenaVerdict.className = 'arena-verdict';
+      els.resultOverlay.classList.remove('open');
+
+      const snap = timeline.snapshots[currentRoundIdx];
+      const isGenDuel = (snap.preFighterA && snap.preFighterA.type === 'AG') || (snap.preFighterB && snap.preFighterB.type === 'AG');
+
+      els.arenaBackdrop.style.backgroundImage = `url('${isGenDuel ? BACKDROPS.general : BACKDROPS.normal}')`;
+      els.arenaBackdrop.classList.toggle('general-duel', isGenDuel);
+
+      els.roundBannerText.textContent = isGenDuel
+        ? `⚔ GENERAL CLASH — DUEL ${snap.duel.round} OF ${timeline.snapshots.length}`
+        : `DUEL ${snap.duel.round} OF ${timeline.snapshots.length}`;
+
+      els.progressFill.style.width = `${((currentRoundIdx + 1) / timeline.snapshots.length) * 100}%`;
+      els.progressText.textContent = `${currentRoundIdx + 1} / ${timeline.snapshots.length}`;
+
+      bindActorVisuals('A', snap.preFighterA);
+      bindActorVisuals('B', snap.preFighterB);
+
+      renderRoster(els.rosterA, snap.preA, 'A', snap.duel.codeA);
+      renderRoster(els.rosterB, snap.preB, 'B', snap.duel.codeB);
+      updateArmyCounters(snap.preA, snap.preB);
+      updateDuelistHUD('A', snap.preFighterA);
+      updateDuelistHUD('B', snap.preFighterB);
+      highlightChronicle(currentRoundIdx);
+
+      if (autoContinue) {
+        isPlaying = true;
+        els.btnPlayPause.textContent = '⏸ Pause';
+      }
+    }
+
+    function loadBattleFromText(rawText, sourceName, isDemo = false) {
+      battleData = parseOutputTxt(rawText);
+      timeline = buildTimeline(battleData);
+
+      els.sourceLabel.textContent = sourceName;
+      els.sourceDot.className = isDemo ? 'status-dot demo' : 'status-dot';
+
+      els.armyAName.textContent = battleData.armyA.name;
+      els.armyBName.textContent = battleData.armyB.name;
+      els.canvasTeamA.textContent = battleData.armyA.name.toUpperCase();
+      els.canvasTeamB.textContent = battleData.armyB.name.toUpperCase();
+
+      els.armyAGenInfo.textContent = battleData.armyA.general
+        ? `General: ${battleData.armyA.general.code} (EXP ${battleData.armyA.general.experience?.toFixed(2) ?? '0'})`
+        : 'General: —';
+      els.armyBGenInfo.textContent = battleData.armyB.general
+        ? `General: ${battleData.armyB.general.code} (EXP ${battleData.armyB.general.experience?.toFixed(2) ?? '0'})`
+        : 'General: —';
+
+      renderChronicle();
+
+      if (timeline.snapshots.length > 0) {
+        jumpToRound(0, true);
+      } else {
+        els.arenaBackdrop.style.backgroundImage = `url('${BACKDROPS.normal}')`;
+        renderRoster(els.rosterA, timeline.finalA, 'A', null);
+        renderRoster(els.rosterB, timeline.finalB, 'B', null);
+        updateArmyCounters(timeline.finalA, timeline.finalB);
+        showResultModal();
+      }
+    }
+
+    // Main Animation Loop
+    function tick(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(60, timestamp - lastTimestamp);
+      lastTimestamp = timestamp;
+
+      let isGenDuel = false;
+
+      if (battleData && timeline && timeline.snapshots.length > 0) {
+        const snap = timeline.snapshots[currentRoundIdx];
+        const fA = snap.preFighterA;
+        const fB = snap.preFighterB;
+        isGenDuel = (fA && fA.type === 'AG') || (fB && fB.type === 'AG');
+
+        if (isPlaying && phase !== 'done') {
+          phaseElapsed += dt * speed;
+          const dur = PHASE_DURATIONS[phase];
+
+          if (phase === 'approach' && phaseElapsed >= dur) {
+            phase = 'clash';
+            phaseElapsed = 0;
+          } else if (phase === 'clash' && phaseElapsed >= dur) {
+            phase = 'resolve';
+            phaseElapsed = 0;
+          } else if (phase === 'resolve' && phaseElapsed >= dur) {
+            if (currentRoundIdx < timeline.snapshots.length - 1) {
+              jumpToRound(currentRoundIdx + 1, true);
+            } else {
+              phase = 'done';
+              isPlaying = false;
+              els.btnPlayPause.textContent = '▶ Play';
+              showResultModal();
+            }
+          }
+        }
+
+        // Trigger Clash VFX once
+        if (phase === 'clash' && !clashTriggered) {
+          clashTriggered = true;
+          screenShake = 10;
+          if ((fA && fA.type === 'A') || (fB && fB.type === 'A')) {
+            if (fA && fA.type === 'A') spawnProjectiles(300, 640, 235, '#f5d487', 5);
+            if (fB && fB.type === 'A') spawnProjectiles(660, 320, 235, '#6ee7b7', 5);
+            SFX.arrow();
+          }
+          SFX.clash();
+          spawnSlash(470, 240, '#fca5a5', 1);
+          spawnSlash(490, 240, '#6ee7b7', -1);
+          spawnSparks(480, 240, '#f5d487', 30);
+        }
+
+        // Trigger Resolve VFX once
+        if (phase === 'resolve' && !resolveTriggered) {
+          resolveTriggered = true;
+          const d = snap.duel;
+          renderRoster(els.rosterA, snap.postA, 'A', d.codeA);
+          renderRoster(els.rosterB, snap.postB, 'B', d.codeB);
+          updateArmyCounters(snap.postA, snap.postB);
+          updateDuelistHUD('A', snap.postFighterA);
+          updateDuelistHUD('B', snap.postFighterB);
+
+          if (d.winner === 'A') {
+            els.actorB.classList.add('fallen-pose');
+            els.arenaVerdict.textContent = `⚔ ${d.codeA} PREVAILS! (${d.newAtk?.toFixed(2)} ATK / ${d.newDef?.toFixed(2)} DEF)`;
+            els.arenaVerdict.className = 'arena-verdict show win-a';
+            spawnSparks(610, 250, '#ef4444', 24);
+            spawnFloatingText(355, 130, `ATK ${d.newAtk?.toFixed(1)} | DEF ${d.newDef?.toFixed(1)}`, '#fde047');
+            spawnFloatingText(605, 150, 'FALLEN', '#f87171');
+          } else if (d.winner === 'B') {
+            els.actorA.classList.add('fallen-pose');
+            els.arenaVerdict.textContent = `⚔ ${d.codeB} PREVAILS! (${d.newAtk?.toFixed(2)} ATK / ${d.newDef?.toFixed(2)} DEF)`;
+            els.arenaVerdict.className = 'arena-verdict show win-b';
+            spawnSparks(350, 250, '#10b981', 24);
+            spawnFloatingText(605, 130, `ATK ${d.newAtk?.toFixed(1)} | DEF ${d.newDef?.toFixed(1)}`, '#fde047');
+            spawnFloatingText(355, 150, 'FALLEN', '#f87171');
+          } else {
+            els.actorA.classList.add('fallen-pose');
+            els.actorB.classList.add('fallen-pose');
+            els.arenaVerdict.textContent = `💥 MUTUAL FALL AT JERUSALEM (NONE)`;
+            els.arenaVerdict.className = 'arena-verdict show draw-duel';
+            spawnSparks(480, 245, '#fbbf24', 36);
+            spawnFloatingText(355, 150, 'FALLEN', '#fbbf24');
+            spawnFloatingText(605, 150, 'FALLEN', '#fbbf24');
+          }
+        }
+
+        // Smooth Actor Positions & Weapon Swing Animation
+        const t = Math.min(1, phaseElapsed / (PHASE_DURATIONS[phase] || 1));
+        const bobA = Math.sin(timestamp * 0.006) * 4;
+        const bobB = Math.sin(timestamp * 0.006 + 2.2) * 4;
+
+        const isRangedA = fA && fA.type === 'A';
+        const isRangedB = fB && fB.type === 'A';
+        const startA = 12, meetA = isRangedA ? 23 : 32;
+        const startB = 72, meetB = isRangedB ? 61 : 52;
+
+        let leftA = startA, leftB = startB;
+        let rotA = 0, rotB = 0;
+        let wpnRotA = 16, wpnRotB = 16;
+
+        if (phase === 'approach') {
+          const ease = 1 - Math.pow(1 - t, 3);
+          leftA = startA + (meetA - startA) * ease;
+          leftB = startB - (startB - meetB) * ease;
+          rotA = Math.sin(t * Math.PI) * 5;
+          rotB = -Math.sin(t * Math.PI) * 5;
+        } else if (phase === 'clash') {
+          const lunge = Math.sin(t * Math.PI) * (isRangedA ? -2 : 6);
+          const lungeB = Math.sin(t * Math.PI) * (isRangedB ? -2 : 6);
+          leftA = meetA + lunge;
+          leftB = meetB - lungeB;
+          rotA = Math.sin(t * Math.PI * 2) * 8;
+          rotB = -Math.sin(t * Math.PI * 2) * 8;
+          wpnRotA = 16 + Math.sin(t * Math.PI * 2) * 55;
+          wpnRotB = 16 + Math.sin(t * Math.PI * 2) * 55;
+        } else {
+          const loseA = snap.duel.winner === 'B' || snap.duel.winner === 'NONE';
+          const loseB = snap.duel.winner === 'A' || snap.duel.winner === 'NONE';
+          leftA = meetA - (loseA ? 4 : 0);
+          leftB = meetB + (loseB ? 4 : 0);
+          rotA = loseA ? -12 : 0;
+          rotB = loseB ? 12 : 0;
+        }
+
+        els.actorA.style.left = `${leftA}%`;
+        els.actorB.style.left = `${leftB}%`;
+        els.actorA.style.transform = `translateY(${bobA}px) rotate(${rotA}deg)`;
+        els.actorB.style.transform = `translateY(${bobB}px) rotate(${rotB}deg)`;
+        els.actorAWeapon.style.transform = `rotate(${wpnRotA}deg)`;
+        els.actorBWeapon.style.transform = `scaleX(-1) rotate(${wpnRotB}deg)`;
+
+        // Apply subtle arena shake
+        if (screenShake > 0.4) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          els.arenaBackdrop.style.transform = `scale(1.04) translate(${sx}px, ${sy}px)`;
+          screenShake *= 0.85;
+        } else {
+          els.arenaBackdrop.style.transform = 'scale(1.03)';
+        }
+      }
+
+      renderVfxFrame(isGenDuel);
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 7. CONTROLS & AUTO-LOAD ./output.txt ON PAGE OPEN
+    // =========================================================================
+    els.btnPlayPause.addEventListener('click', () => {
+      if (phase === 'done') { jumpToRound(0, true); return; }
+      isPlaying = !isPlaying;
+      els.btnPlayPause.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+    });
+
+    els.btnPrev.addEventListener('click', () => {
+      if (!timeline) return;
+      jumpToRound(Math.max(0, currentRoundIdx - 1), false);
+      isPlaying = false;
+      els.btnPlayPause.textContent = '▶ Play';
+    });
+
+    els.btnNext.addEventListener('click', () => {
+      if (!timeline) return;
+      if (currentRoundIdx < timeline.snapshots.length - 1) {
+        jumpToRound(currentRoundIdx + 1, false);
+        isPlaying = false;
+        els.btnPlayPause.textContent = '▶ Play';
+      } else {
+        showResultModal();
+      }
+    });
+
+    els.btnReplay.addEventListener('click', () => jumpToRound(0, true));
+
+    els.btnFinal.addEventListener('click', () => {
+      if (!timeline) return;
+      if (timeline.snapshots.length > 0) {
+        currentRoundIdx = timeline.snapshots.length - 1;
+        const lastSnap = timeline.snapshots[currentRoundIdx];
+        phase = 'done';
+        isPlaying = false;
+        els.btnPlayPause.textContent = '▶ Play';
+        renderRoster(els.rosterA, lastSnap.postA, 'A', null);
+        renderRoster(els.rosterB, lastSnap.postB, 'B', null);
+        updateArmyCounters(lastSnap.postA, lastSnap.postB);
+        highlightChronicle(currentRoundIdx);
+      }
+      showResultModal();
+    });
+
+    document.getElementById('btnModalReplay').addEventListener('click', () => jumpToRound(0, true));
+    document.getElementById('btnModalClose').addEventListener('click', () => els.resultOverlay.classList.remove('open'));
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active-speed'));
+        btn.classList.add('active-speed');
+      });
+    });
+
+    document.getElementById('progressTrack').addEventListener('click', (e) => {
+      if (!timeline || timeline.snapshots.length === 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const idx = Math.min(timeline.snapshots.length - 1, Math.floor(ratio * timeline.snapshots.length));
+      jumpToRound(idx, isPlaying);
+    });
+
+    els.btnAudio.addEventListener('click', () => {
+      SFX.enabled = !SFX.enabled;
+      els.btnAudio.textContent = SFX.enabled ? '🔊 Sound: On' : '🔇 Sound: Off';
+      if (SFX.enabled) SFX.clash();
+    });
+
+    const fileInput = document.getElementById('fileInput');
+    document.getElementById('btnLoadFile').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => loadBattleFromText(ev.target.result, `Loaded: ${file.name}`, false);
+      reader.readAsText(file);
+    });
+
+    // Auto-read ./output.txt on page load without requiring user interaction
+    async function boot() {
+      els.arenaBackdrop.style.backgroundImage = `url('${BACKDROPS.normal}')`;
+      requestAnimationFrame(tick);
+      try {
+        const resp = await fetch('./output.txt', { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const text = await resp.text();
+        if (!text.trim() || !text.includes('BATTLE')) {
+          throw new Error('output.txt appears empty or invalid');
+        }
+        loadBattleFromText(text, 'Auto-loaded: output.txt', false);
+      } catch (err) {
+        console.warn('Could not auto-fetch ./output.txt (using 1099 Siege of Jerusalem demo fallback):', err);
+        loadBattleFromText(DEMO_OUTPUT_TXT, 'Demo Mode (place beside output.txt & serve)', true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
