@@ -11,6 +11,8 @@
 
 using namespace std;
 
+// MSSV : 25120405
+
 const char generalType[] = "AG";
 const char types[] = "VAK";
 const int v = 2;     // scale up valiant's defense
@@ -19,6 +21,9 @@ const int k = 3;     // scale up both stats. for knight
 
 const float h[] = {.5, 1, 1.5, 2}; // factor of general's experience
 const int p = 30; // number of points decreased after every won battles
+
+// TESTING VALUES !
+
 // const int v = 2;     // scale up valiant's defense
 // const float a = 2.5; // scale up archer's attack
 // const int k = 2;     // scale up both stats. for knight
@@ -172,7 +177,7 @@ public:
     //    << attack << " " << defense << " " << isEquipped() << " " << strength
     //    << " " << experience;
     //
-    ss << Soldier::toString() << " " << experience;
+    ss << Soldier::toString() << " " << fixed << setprecision(2) << experience;
 
     return ss.str();
   }

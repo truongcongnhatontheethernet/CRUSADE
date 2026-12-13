@@ -175,19 +175,86 @@ public:
 
     int cntRound = 1;
 
-    Soldier *teamA, *teamB;
-    while (pFirst < first->getSoldier().size() &&
-           pSecond < second->getSoldier().size()) {
+    Soldier *teamA, *teamB, *winner;
+    Army *wonArmy;
+    ss << "BATTLE\n";
+
+    while (pFirst < first->size() && pSecond < second->size()) {
 
       ss << "DUEL" << " " << cntRound << " ";
 
-      teamA = first->getSoldier()[pFirst];
-      teamB = second->getSoldier()[pSecond];
+      teamA = (pFirst < first->size() - 1) ? first->getSoldier()[pFirst]
+                                           : first->getGeneral();
+      teamB = (pSecond < second->size() - 1) ? second->getSoldier()[pSecond]
+                                             : second->getGeneral();
 
-      ss << teamA->getCode() <<
+      ss << teamA->getCode() << " ";
+      ss << teamB->getCode() << " ";
 
-          cntRound++;
+      winner = whoWins(teamA, teamB);
+
+      if (winner) {
+        char winTeam;
+        winner->weaken(p);
+
+        winTeam = (winner == teamA) ? 'A' : 'B';
+        ss << winTeam << " " << fixed << setprecision(2) << winner->getAttack()
+           << " " << winner->getDefense() << "\n";
+
+        // If A wins then we must push the next soldier in B up
+        // Not A!
+        if (winTeam == 'A')
+          pSecond++;
+        else
+          pFirst++;
+
+      } else {
+        pFirst++;
+        pSecond++;
+
+        ss << "NONE\n";
+      }
+
+      cntRound++;
     }
+
+    ss << "RESULT\n";
+    if (pFirst == first->size() && pSecond == second->size())
+      ss << "DRAW\n";
+    else {
+      int p = 0;
+
+      ss << wonArmy->getName() << " Win\n";
+      if (pFirst != first->size()) {
+        p = pFirst;
+        wonArmy = first;
+      } else {
+        p = pSecond;
+        wonArmy = second;
+      }
+
+      ss << wonArmy->getGeneral()->toString() << "\n";
+      for (; p < wonArmy->size() - 1; p++)
+        ss << wonArmy->getSoldier()[p]->toString() << "\n";
+    }
+
+    os << ss.str();
+  }
+
+  Soldier *whoWins(Soldier *a, Soldier *b) {
+
+    bool aWinB = a->beats(*b);
+    bool bWina = b->beats(*a);
+
+    if (aWinB ^ bWina)
+      return (aWinB) ? a : b;
+
+    if (a->getStrength() > b->getStrength())
+      return a;
+    if (b->getStrength() > a->getStrength())
+      return b;
+
+    return nullptr;
   }
 };
 

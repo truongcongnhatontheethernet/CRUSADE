@@ -5,10 +5,10 @@
 
 int main() {
 
-  const char *inFile = "in.i";
-  const char *outFile = "out.i";
+  const char *inFile = "input.txt";
+  const char *outFile = "output.txt";
 
-  ifstream f(inFile, ios::in);
+  fstream f(inFile, ios::in);
 
   Army *first = new Army();
   first->read(f);
@@ -17,6 +17,12 @@ int main() {
   Army *second = new Army();
   second->read(f);
   second->print(cout);
+
+  f.close();
+  f.open(outFile, ios::out);
+
+  Battle *bt = new Battle(first, second);
+  bt->run(f);
 
   return 0;
 }
