@@ -224,7 +224,6 @@ public:
     else {
       int p = 0;
 
-
       if (pFirst != first->size()) {
         p = pFirst;
         wonArmy = first;
