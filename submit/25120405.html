@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Punic War — Battle Simulator (25120405)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0d0b0a;
+      --bg-panel: #171311;
+      --bg-card: #211b17;
+      --bg-card-hover: #2a221d;
+      --border-gold: rgba(212, 168, 83, 0.28);
+      --border-gold-strong: rgba(212, 168, 83, 0.65);
+      --gold: #d4a853;
+      --gold-bright: #f5d078;
+      --parchment: #f3e8d2;
+      --muted: #a69884;
+
+      --rome-primary: #c8232c;
+      --rome-glow: rgba(200, 35, 44, 0.45);
+      --rome-soft: rgba(200, 35, 44, 0.16);
+      --rome-light: #ff6b6b;
+
+      --carthage-primary: #8b31c9;
+      --carthage-glow: rgba(139, 49, 201, 0.45);
+      --carthage-soft: rgba(139, 49, 201, 0.16);
+      --carthage-light: #c985ff;
+
+      --success: #4ade80;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at top, rgba(139, 49, 201, 0.08), transparent 55%),
+        radial-gradient(ellipse at bottom left, rgba(200, 35, 44, 0.08), transparent 55%),
+        var(--bg-deep);
+      color: var(--parchment);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .font-display {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+    }
+    .font-roman {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 22px;
+      background: linear-gradient(180deg, rgba(28, 22, 18, 0.96), rgba(16, 13, 11, 0.94));
+      border-bottom: 1px solid var(--border-gold);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5d078, #8c6223);
+      display: grid;
+      place-items: center;
+      color: #1a120b;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 0 18px rgba(212, 168, 83, 0.35);
+      border: 1px solid rgba(255, 240, 200, 0.5);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(212, 168, 83, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .status-dot.demo {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, #2b221c, #1c1612);
+      color: var(--parchment);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, #3a2e25, #251d17);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #d4a853, #9e7428);
+      color: #16100a;
+      border-color: #f5d078;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #e7be6a, #b28430);
+    }
+
+    .btn.active-speed {
+      border-color: var(--gold-bright);
+      background: rgba(212, 168, 83, 0.22);
+      color: var(--gold-bright);
+    }
+
+    /* Main Grid Layout */
+    .main-layout {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: grid;
+      grid-template-columns: 295px minmax(0, 1fr) 295px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Side Army Panels */
+    .army-panel {
+      background: linear-gradient(180deg, rgba(27, 22, 19, 0.94), rgba(19, 15, 13, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .army-panel.rome {
+      border-top: 3px solid var(--rome-primary);
+    }
+    .army-panel.carthage {
+      border-top: 3px solid var(--carthage-primary);
+    }
+
+    .army-header {
+      padding: 14px 15px 12px;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.16);
+      position: relative;
+    }
+
+    .army-panel.rome .army-header {
+      background: linear-gradient(135deg, rgba(200, 35, 44, 0.22), transparent 70%);
+    }
+    .army-panel.carthage .army-header {
+      background: linear-gradient(135deg, rgba(139, 49, 201, 0.22), transparent 70%);
+    }
+
+    .faction-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 3px;
+    }
+    .rome .faction-tag { color: var(--rome-light); }
+    .carthage .faction-tag { color: var(--carthage-light); }
+
+    .army-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--parchment);
+      word-break: break-word;
+    }
+
+    .army-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .army-count-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--parchment);
+    }
+
+    .roster-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 670px;
+      overflow-y: auto;
+    }
+
+    .roster-list::-webkit-scrollbar,
+    .chronicle-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .roster-list::-webkit-scrollbar-thumb,
+    .chronicle-list::-webkit-scrollbar-thumb {
+      background: rgba(212, 168, 83, 0.28);
+      border-radius: 6px;
+    }
+
+    .unit-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(212, 168, 83, 0.14);
+      border-radius: 10px;
+      padding: 9px 10px;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .unit-card.is-general {
+      border-color: rgba(212, 168, 83, 0.42);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.11), var(--bg-card));
+    }
+
+    .unit-card.active {
+      transform: scale(1.02);
+      z-index: 2;
+    }
+    .rome .unit-card.active {
+      border-color: var(--rome-light);
+      box-shadow: 0 0 18px var(--rome-glow);
+      background: linear-gradient(135deg, rgba(200, 35, 44, 0.25), #241917);
+    }
+    .carthage .unit-card.active {
+      border-color: var(--carthage-light);
+      box-shadow: 0 0 18px var(--carthage-glow);
+      background: linear-gradient(135deg, rgba(139, 49, 201, 0.25), #211826);
+    }
+
+    .unit-card.fallen {
+      opacity: 0.42;
+      filter: grayscale(0.75);
+      border-style: dashed;
+    }
+
+    .unit-card.fallen .unit-code {
+      text-decoration: line-through;
+    }
+
+    .unit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .unit-id-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .type-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .type-AG { background: #d4a853; color: #191108; }
+    .type-V  { background: #3b82f6; color: #fff; }
+    .type-A  { background: #10b981; color: #052e16; }
+    .type-K  { background: #f97316; color: #fff; }
+
+    .unit-code {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equip-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .equip-yes {
+      background: rgba(245, 208, 120, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 208, 120, 0.4);
+    }
+    .equip-no {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .unit-role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unit-stats-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      font-size: 10.5px;
+    }
+
+    .mini-stat {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 5px;
+      padding: 3px 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mini-stat span:first-child { color: var(--muted); font-size: 9.5px; }
+    .mini-stat span:last-child { font-weight: 700; color: var(--parchment); }
+
+    /* Center Battlefield Stage */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .arena-wrapper {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold-strong);
+      background: #140f0c;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+
+    #battleCanvas {
+      display: block;
+      width: 100%;
+      height: 390px;
+    }
+
+    .arena-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .round-banner {
+      background: rgba(16, 12, 10, 0.82);
+      border: 1px solid var(--border-gold-strong);
+      padding: 6px 16px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .round-banner .round-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .arena-verdict {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      opacity: 0;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1px;
+      background: rgba(15, 11, 9, 0.9);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65);
+    }
+
+    .arena-verdict.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .arena-verdict.win-a { border-color: var(--rome-light); color: #ffd4d4; background: rgba(110, 18, 22, 0.92); }
+    .arena-verdict.win-b { border-color: var(--carthage-light); color: #f0dbff; background: rgba(74, 24, 112, 0.92); }
+    .arena-verdict.draw-duel { border-color: var(--warn); color: #fef08a; background: rgba(88, 56, 12, 0.92); }
+
+    /* Playback Bar */
+    .playback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+    }
+
+    .playback-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rome-primary), var(--gold-bright), var(--carthage-primary));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Active Duelist Comparison Cards */
+    .duel-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .duelist-card {
+      background: linear-gradient(180deg, #211a16, #16120f);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .duelist-card.rome { border-left: 4px solid var(--rome-primary); }
+    .duelist-card.carthage { border-right: 4px solid var(--carthage-primary); }
+
+    .duelist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .duelist-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .duelist-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .stat-label-row span:first-child { color: var(--muted); font-weight: 600; }
+    .stat-label-row span:last-child { font-weight: 700; color: var(--parchment); }
+
+    .stat-bar-bg {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-atk { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .bar-def { background: linear-gradient(90deg, #3b82f6, #38bdf8); }
+
+    .duelist-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .meta-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--parchment);
+    }
+
+    .vs-medallion {
+      align-self: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5d078, #78531b);
+      color: #160f09;
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(212, 168, 83, 0.35);
+      border: 2px solid rgba(255, 240, 200, 0.6);
+    }
+
+    /* Chronicle Log */
+    .chronicle-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    .chronicle-header {
+      padding: 10px 15px;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .chronicle-list {
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .log-entry:hover {
+      background: rgba(212, 168, 83, 0.09);
+      border-color: rgba(212, 168, 83, 0.25);
+    }
+
+    .log-entry.current {
+      background: rgba(212, 168, 83, 0.16);
+      border-color: var(--gold-bright);
+    }
+
+    .log-round {
+      font-weight: 700;
+      color: var(--gold);
+      min-width: 68px;
+    }
+
+    .log-outcome {
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .out-a { background: var(--rome-soft); color: var(--rome-light); border: 1px solid rgba(200, 35, 44, 0.4); }
+    .out-b { background: var(--carthage-soft); color: var(--carthage-light); border: 1px solid rgba(139, 49, 201, 0.4); }
+    .out-none { background: rgba(251, 191, 36, 0.14); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    /* Final Victory / Draw Modal */
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 6, 5, 0.8);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .result-overlay.open {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .result-modal {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(180deg, #241c17, #14100d);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 26px 26px 22px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .result-kicker {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      text-align: center;
+      font-size: 28px;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .result-subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .survivors-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+    }
+
+    .survivors-table th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-gold-strong);
+      color: var(--gold-bright);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .survivors-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .roster-list {
+        max-height: 260px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .duel-hud {
+        grid-template-columns: 1fr;
+      }
+      .vs-medallion {
+        margin: -4px auto;
+      }
+      #battleCanvas {
+        height: 310px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem font-roman">SPQR</div>
+      <div>
+        <h1 class="font-display">Second Punic War</h1>
+        <div class="brand-sub">Rome vs. Carthage &bull; OOP Battle Chronicle &bull; MSSV 25120405</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="status-pill" id="sourcePill">
+        <span class="status-dot" id="sourceDot"></span>
+        <span id="sourceLabel">Loading output.txt...</span>
+      </div>
+      <button class="btn" id="btnAudio" title="Toggle battle sound effects">🔇 Sound: Off</button>
+      <button class="btn" id="btnLoadFile" title="Load a custom output.txt file">📂 Load output.txt</button>
+      <input type="file" id="fileInput" class="hidden-file-input" accept=".txt" />
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-layout">
+    <!-- Left Army (Team A — Rome) -->
+    <section class="army-panel rome">
+      <div class="army-header">
+        <div class="faction-tag">Army A &bull; Roman Republic</div>
+        <div class="army-name font-roman" id="armyAName">Roman Republic</div>
+        <div class="army-meta">
+          <span id="armyAGenInfo">General: —</span>
+          <span class="army-count-badge" id="armyACount">0 / 0</span>
+        </div>
+      </div>
+      <div class="roster-list" id="rosterA"></div>
+    </section>
+
+    <!-- Center Stage -->
+    <section class="center-stage">
+      <!-- Battlefield Canvas -->
+      <div class="arena-wrapper">
+        <canvas id="battleCanvas" width="960" height="420"></canvas>
+        <div class="arena-overlay-top">
+          <div class="status-pill" style="background: rgba(120,20,24,0.75); border-color: rgba(255,107,107,0.45); color: #ffd7d7;">
+            🦅 <span id="canvasTeamA">ROME</span>
+          </div>
+          <div class="round-banner">
+            <div class="round-num font-roman" id="roundBannerText">PREPARING FOR BATTLE</div>
+          </div>
+          <div class="status-pill" style="background: rgba(74,24,112,0.75); border-color: rgba(201,133,255,0.45); color: #f1dbff;">
+            <span id="canvasTeamB">CARTHAGE</span> 🐘
+          </div>
+        </div>
+        <div class="arena-verdict" id="arenaVerdict">DUEL RESULT</div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="playback-bar">
+        <div class="playback-group">
+          <button class="btn primary" id="btnPlayPause">⏸ Pause</button>
+          <button class="btn" id="btnPrev">⏮ Prev</button>
+          <button class="btn" id="btnNext">Next ⏭</button>
+          <button class="btn" id="btnReplay">↺ Replay</button>
+          <button class="btn" id="btnFinal">🏆 Result</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-track" id="progressTrack" title="Click to seek round">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span style="font-size: 11.5px; color: var(--muted); white-space: nowrap;" id="progressText">0 / 0</span>
+        </div>
+
+        <div class="playback-group">
+          <button class="btn speed-btn" data-speed="0.6">0.6x</button>
+          <button class="btn speed-btn active-speed" data-speed="1">1x</button>
+          <button class="btn speed-btn" data-speed="2">2x</button>
+          <button class="btn speed-btn" data-speed="3.5">3.5x</button>
+        </div>
+      </div>
+
+      <!-- Live Duelist Stat Comparison -->
+      <div class="duel-hud">
+        <!-- Active Roman Fighter -->
+        <div class="duelist-card rome" id="duelistACard">
+          <div class="duelist-head">
+            <div>
+              <div class="duelist-name font-roman" id="hudAName">—</div>
+              <div class="duelist-sub" id="hudARole">Awaiting duel...</div>
+            </div>
+            <span class="type-badge type-V" id="hudAType">—</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Attack (ATK)</span><span id="hudAAtkVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-atk" id="hudAAtkBar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Defense (DEF)</span><span id="hudADefVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-def" id="hudADefBar" style="width:0%"></div></div>
+          </div>
+          <div class="duelist-footer" id="hudAMeta"></div>
+        </div>
+
+        <div class="vs-medallion">VS</div>
+
+        <!-- Active Carthaginian Fighter -->
+        <div class="duelist-card carthage" id="duelistBCard">
+          <div class="duelist-head">
+            <div>
+              <div class="duelist-name font-roman" id="hudBName">—</div>
+              <div class="duelist-sub" id="hudBRole">Awaiting duel...</div>
+            </div>
+            <span class="type-badge type-V" id="hudBType">—</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Attack (ATK)</span><span id="hudBAtkVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-atk" id="hudBAtkBar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label-row"><span>Defense (DEF)</span><span id="hudBDefVal">0.00</span></div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill bar-def" id="hudBDefBar" style="width:0%"></div></div>
+          </div>
+          <div class="duelist-footer" id="hudBMeta"></div>
+        </div>
+      </div>
+
+      <!-- Battle Chronicle Log -->
+      <div class="chronicle-box">
+        <div class="chronicle-header font-roman">
+          <span>📜 War Chronicle (Click any round to jump)</span>
+          <span id="chronicleCount">0 Duels</span>
+        </div>
+        <div class="chronicle-list" id="chronicleList"></div>
+      </div>
+    </section>
+
+    <!-- Right Army (Team B — Carthage) -->
+    <section class="army-panel carthage">
+      <div class="army-header">
+        <div class="faction-tag">Army B &bull; Carthaginian Empire</div>
+        <div class="army-name font-roman" id="armyBName">Carthaginian Empire</div>
+        <div class="army-meta">
+          <span id="armyBGenInfo">General: —</span>
+          <span class="army-count-badge" id="armyBCount">0 / 0</span>
+        </div>
+      </div>
+      <div class="roster-list" id="rosterB"></div>
+    </section>
+  </main>
+
+  <!-- Final Victory / Draw Modal -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-modal">
+      <div class="result-kicker font-roman">SECOND PUNIC WAR &bull; FINAL VERDICT</div>
+      <h2 class="result-title font-display" id="modalWinnerTitle">VICTORY</h2>
+      <p class="result-subtitle" id="modalSubtitle">The dust settles over the plains.</p>
+      <div id="modalSurvivorsWrap"></div>
+      <div class="result-actions">
+        <button class="btn primary" id="btnModalReplay">↺ Replay Battle</button>
+        <button class="btn" id="btnModalClose">Inspect Battlefield</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HISTORICAL LORE & UNIT MAPPING (SECOND PUNIC WAR: ROME VS. CARTHAGE)
+    // =========================================================================
+    const FAMOUS_FIGURES = {
+      SCIPIO:    { title: 'Publius Cornelius Scipio Africanus', epithet: 'Victor of Zama' },
+      FABIUS:    { title: 'Quintus Fabius Maximus', epithet: 'Cunctator — The Delayer' },
+      MARCELLUS: { title: 'Marcus Claudius Marcellus', epithet: 'Sword of Rome' },
+      PAULLUS:   { title: 'Lucius Aemilius Paullus', epithet: 'Consul at Cannae' },
+      VARRO:     { title: 'Gaius Terentius Varro', epithet: 'Roman Consul' },
+      MASINISSA: { title: 'King Masinissa', epithet: 'Numidian Ally of Rome' },
+      LAELIUS:   { title: 'Gaius Laelius', epithet: 'Commander of Roman Horse' },
+      HANNIBAL:  { title: 'Hannibal Barca', epithet: 'Scourge of Rome' },
+      HASDRUBAL: { title: 'Hasdrubal Barca', epithet: 'Brother of Hannibal' },
+      MAGO:      { title: 'Mago Barca', epithet: 'Carthaginian Strategist' },
+      MAHARBAL:  { title: 'Maharbal', epithet: 'Master of Cavalry' },
+      HANNO:     { title: 'Hanno the Great', epithet: 'Punic Commander' },
+      SYPHAX:    { title: 'King Syphax', epithet: 'Western Numidian King' }
+    };
+
+    const UNIT_LORE = {
+      A: {
+        AG: { name: 'Roman Imperator', fallback: 'Scipio Africanus', desc: 'Supreme General' },
+        V:  { name: 'Triarii Legionary', fallback: 'Heavy Scutum Infantry', desc: 'Valiant (V)' },
+        A:  { name: 'Roman Velites', fallback: 'Javelin & Bow Skirmisher', desc: 'Archer (A)' },
+        K:  { name: 'Roman Equites', fallback: 'Patrician Heavy Cavalry', desc: 'Knight (K)' }
+      },
+      B: {
+        AG: { name: 'Punic Suffete General', fallback: 'Hannibal Barca', desc: 'Supreme General' },
+        V:  { name: 'Sacred Band Phalanx', fallback: 'Libyan Heavy Infantry', desc: 'Valiant (V)' },
+        A:  { name: 'Balearic Slinger', fallback: 'Cretan & Punic Ranged', desc: 'Archer (A)' },
+        K:  { name: 'Numidian War Cavalry', fallback: 'Carthaginian War Charger', desc: 'Knight (K)' }
+      }
+    };
+
+    function getUnitDisplayInfo(unit, side) {
+      const upper = (unit.code || '').toUpperCase();
+      for (const key of Object.keys(FAMOUS_FIGURES)) {
+        if (upper.includes(key)) {
+          return {
+            historicalName: FAMOUS_FIGURES[key].title,
+            roleLine: `${FAMOUS_FIGURES[key].epithet} • ${UNIT_LORE[side][unit.type]?.desc || unit.type}`
+          };
+        }
+      }
+      const lore = UNIT_LORE[side][unit.type] || { name: 'Warrior', fallback: '', desc: unit.type };
+      if (unit.type === 'AG') {
+        return {
+          historicalName: lore.fallback,
+          roleLine: `${lore.name} • General (AG)`
+        };
+      }
+      return {
+        historicalName: lore.name,
+        roleLine: `${lore.fallback} • ${lore.desc}`
+      };
+    }
+
+    // Built-in fallback demo (Second Punic War — Battle of Zama) in case output.txt cannot be fetched via file://
+    const DEMO_OUTPUT_TXT = `Roman Republic 5
+AG SCIPIO 145.00 135.00 YES 95 6.00
+V TRIARII_01 120.00 220.00 YES 82
+A VELITES_02 180.00 95.00 YES 74
+K EQUITES_03 270.00 240.00 YES 90
+V HASTATI_04 110.00 105.00 NO 70
+Carthaginian Empire 5
+AG HANNIBAL 155.00 140.00 YES 98 7.50
+V SACRED_01 115.00 200.00 YES 80
+A BALEARIC_02 195.00 90.00 YES 76
+K NUMIDIAN_03 255.00 225.00 YES 88
+V LIBYAN_04 130.00 180.00 YES 84
+BATTLE
+DUEL 1 TRIARII_01 SACRED_01 A 90.00 190.00
+DUEL 2 TRIARII_01 BALEARIC_02 B 165.00 60.00
+DUEL 3 VELITES_02 BALEARIC_02 A 150.00 65.00
+DUEL 4 VELITES_02 NUMIDIAN_03 B 225.00 195.00
+DUEL 5 EQUITES_03 NUMIDIAN_03 A 240.00 210.00
+DUEL 6 EQUITES_03 LIBYAN_04 A 210.00 180.00
+DUEL 7 EQUITES_03 HANNIBAL A 180.00 150.00
+RESULT
+Roman Republic Win
+AG SCIPIO 145.00 135.00 YES 95 6.00
+K EQUITES_03 180.00 150.00 YES 90
+V HASTATI_04 110.00 105.00 NO 70`;
+
+    // =========================================================================
+    // 2. ROBUST OUTPUT.TXT PARSER
+    // =========================================================================
+    function parseUnitLine(line) {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 6) return null;
+      const type = parts[0];
+      const code = parts[1];
+      const attack = parseFloat(parts[2]);
+      const defense = parseFloat(parts[3]);
+      const equipped = parts[4].toUpperCase() === 'YES';
+      const strength = parseInt(parts[5], 10);
+      const experience = parts.length >= 7 ? parseFloat(parts[6]) : null;
+      return {
+        type,
+        code,
+        initialAttack: attack,
+        initialDefense: defense,
+        attack,
+        defense,
+        equipped,
+        strength,
+        experience
+      };
+    }
+
+    function parseArmyHeader(line) {
+      const trimmed = line.trim();
+      const lastSpace = trimmed.lastIndexOf(' ');
+      if (lastSpace === -1) return { name: trimmed, count: 0 };
+      const name = trimmed.slice(0, lastSpace).trim();
+      const count = parseInt(trimmed.slice(lastSpace + 1).trim(), 10);
+      return { name, count: isNaN(count) ? 0 : count };
+    }
+
+    function parseOutputTxt(rawText) {
+      const lines = rawText
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      let idx = 0;
+
+      function readArmy() {
+        const header = parseArmyHeader(lines[idx++] || 'Army 0');
+        const units = [];
+        for (let i = 0; i < header.count && idx < lines.length; i++) {
+          const u = parseUnitLine(lines[idx++]);
+          if (u) units.push(u);
+        }
+        // In output.txt, General is listed first, then soldiers in battle order.
+        // In battle, soldiers fight first (indices 1..n-1) and General fights LAST (index 0).
+        const general = units.find(u => u.type === 'AG') || units[0] || null;
+        const soldiers = units.filter(u => u !== general);
+        const fightOrder = [...soldiers, ...(general ? [general] : [])];
+        return {
+          name: header.name,
+          count: header.count,
+          general,
+          soldiers,
+          fightOrder
+        };
+      }
+
+      const armyA = readArmy();
+      const armyB = readArmy();
+
+      // Advance to BATTLE
+      while (idx < lines.length && lines[idx].toUpperCase() !== 'BATTLE') {
+        idx++;
+      }
+      if (idx < lines.length && lines[idx].toUpperCase() === 'BATTLE') {
+        idx++;
+      }
+
+      const duels = [];
+      while (idx < lines.length && lines[idx].toUpperCase() !== 'RESULT') {
+        const parts = lines[idx++].split(/\s+/);
+        if (parts[0].toUpperCase() === 'DUEL' && parts.length >= 5) {
+          const round = parseInt(parts[1], 10);
+          const codeA = parts[2];
+          const codeB = parts[3];
+          const winner = parts[4].toUpperCase(); // 'A', 'B', or 'NONE'
+          const newAtk = parts.length >= 6 ? parseFloat(parts[5]) : null;
+          const newDef = parts.length >= 7 ? parseFloat(parts[6]) : null;
+          duels.push({ round, codeA, codeB, winner, newAtk, newDef });
+        }
+      }
+
+      // Advance past RESULT
+      if (idx < lines.length && lines[idx].toUpperCase() === 'RESULT') {
+        idx++;
+      }
+
+      let resultType = 'DRAW'; // 'A', 'B', or 'DRAW'
+      let winnerName = 'DRAW';
+      const survivors = [];
+
+      if (idx < lines.length) {
+        const firstResLine = lines[idx];
+        if (firstResLine.toUpperCase() === 'DRAW') {
+          resultType = 'DRAW';
+          winnerName = 'DRAW';
+          idx++;
+        } else {
+          // Check if line is "<team> Win" OR directly a unit line ("AG ..." / "V ...")
+          const maybeUnit = parseUnitLine(firstResLine);
+          const isUnitDirect = maybeUnit && ['AG', 'V', 'A', 'K'].includes(maybeUnit.type) && !isNaN(maybeUnit.attack);
+
+          if (!isUnitDirect) {
+            winnerName = firstResLine.replace(/\s+Win$/i, '').trim();
+            idx++;
+            if (winnerName.toLowerCase() === armyA.name.toLowerCase()) resultType = 'A';
+            else if (winnerName.toLowerCase() === armyB.name.toLowerCase()) resultType = 'B';
+          }
+
+          while (idx < lines.length) {
+            const u = parseUnitLine(lines[idx++]);
+            if (u) survivors.push(u);
+          }
+
+          // Infer winner if "<team> Win" line was omitted by C++ output
+          if (resultType === 'DRAW' && survivors.length > 0) {
+            const survGen = survivors.find(s => s.type === 'AG') || survivors[0];
+            if (armyA.general && survGen.code === armyA.general.code) {
+              resultType = 'A';
+              winnerName = armyA.name;
+            } else if (armyB.general && survGen.code === armyB.general.code) {
+              resultType = 'B';
+              winnerName = armyB.name;
+            } else if (duels.length > 0) {
+              const lastW = duels[duels.length - 1].winner;
+              if (lastW === 'A') { resultType = 'A'; winnerName = armyA.name; }
+              if (lastW === 'B') { resultType = 'B'; winnerName = armyB.name; }
+            }
+          }
+        }
+      }
+
+      // Compute max stat for proportional bars
+      let maxStat = 100;
+      [...armyA.fightOrder, ...armyB.fightOrder].forEach(u => {
+        maxStat = Math.max(maxStat, u.initialAttack, u.initialDefense);
+      });
+
+      return { armyA, armyB, duels, result: { type: resultType, winnerName, survivors }, maxStat };
+    }
+
+    // Build exact per-round snapshots so seeking / prev / next is 100% deterministic
+    function buildTimeline(data) {
+      const cloneUnit = (u) => ({ ...u, attack: u.initialAttack, defense: u.initialDefense, status: 'queued' });
+      const stateA = data.armyA.fightOrder.map(cloneUnit);
+      const stateB = data.armyB.fightOrder.map(cloneUnit);
+
+      const snapshots = [];
+
+      for (let i = 0; i < data.duels.length; i++) {
+        const d = data.duels[i];
+        const unitA = stateA.find(u => u.code === d.codeA && u.status !== 'fallen') || stateA.find(u => u.code === d.codeA);
+        const unitB = stateB.find(u => u.code === d.codeB && u.status !== 'fallen') || stateB.find(u => u.code === d.codeB);
+
+        const preA = stateA.map(u => ({ ...u }));
+        const preB = stateB.map(u => ({ ...u }));
+        const preFighterA = unitA ? { ...unitA } : null;
+        const preFighterB = unitB ? { ...unitB } : null;
+
+        if (d.winner === 'A') {
+          if (unitA) {
+            unitA.attack = d.newAtk !== null ? d.newAtk : unitA.attack;
+            unitA.defense = d.newDef !== null ? d.newDef : unitA.defense;
+          }
+          if (unitB) unitB.status = 'fallen';
+        } else if (d.winner === 'B') {
+          if (unitB) {
+            unitB.attack = d.newAtk !== null ? d.newAtk : unitB.attack;
+            unitB.defense = d.newDef !== null ? d.newDef : unitB.defense;
+          }
+          if (unitA) unitA.status = 'fallen';
+        } else {
+          if (unitA) unitA.status = 'fallen';
+          if (unitB) unitB.status = 'fallen';
+        }
+
+        const postA = stateA.map(u => ({ ...u }));
+        const postB = stateB.map(u => ({ ...u }));
+        const postFighterA = unitA ? { ...unitA } : null;
+        const postFighterB = unitB ? { ...unitB } : null;
+
+        snapshots.push({
+          duel: d,
+          preA, preB,
+          postA, postB,
+          preFighterA, preFighterB,
+          postFighterA, postFighterB
+        });
+      }
+
+      return { snapshots, finalA: stateA, finalB: stateB };
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTHESIZER (OPTIONAL BATTLE SFX)
+    // =========================================================================
+    const SFX = {
+      enabled: false,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return false;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return true;
+      },
+      clash() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.17);
+      },
+      arrow() {
+        if (!this.ensure()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(900, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      },
+      fanfare() {
+        if (!this.ensure()) return;
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.11;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.36);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 4. PROCEDURAL CANVAS BATTLEFIELD & SECOND PUNIC WAR SPRITE RENDERER
+    // =========================================================================
+    const canvas = document.getElementById('battleCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const dustParticles = Array.from({ length: 46 }, () => ({
+      x: Math.random() * 960,
+      y: Math.random() * 420,
+      r: 1 + Math.random() * 2.4,
+      vx: -0.35 - Math.random() * 0.6,
+      vy: -0.15 + Math.random() * 0.3,
+      alpha: 0.15 + Math.random() * 0.4
+    }));
+
+    let sparks = [];
+    let projectiles = [];
+    let floatingTexts = [];
+    let screenShake = 0;
+
+    function spawnSparks(x, y, color, count = 22) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 6.5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.5,
+          life: 1,
+          decay: 0.025 + Math.random() * 0.03,
+          color,
+          size: 2 + Math.random() * 3
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1, vy: -1.1 });
+    }
+
+    function spawnProjectiles(fromX, toX, y, color, count = 4) {
+      for (let i = 0; i < count; i++) {
+        projectiles.push({
+          startX: fromX,
+          targetX: toX,
+          y: y - 48 + (Math.random() * 24 - 12),
+          progress: -i * 0.12,
+          color
+        });
+      }
+    }
+
+    function drawBackground(time, isGeneralDuel) {
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Sky gradient (shifts to dramatic crimson-gold dusk when Generals duel!)
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.68);
+      if (isGeneralDuel) {
+        sky.addColorStop(0, '#170a14');
+        sky.addColorStop(0.55, '#4b1a23');
+        sky.addColorStop(1, '#b4532a');
+      } else {
+        sky.addColorStop(0, '#141521');
+        sky.addColorStop(0.55, '#352624');
+        sky.addColorStop(1, '#9c6438');
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Mediterranean Sun
+      const sunGrad = ctx.createRadialGradient(W * 0.5, H * 0.52, 12, W * 0.5, H * 0.52, 135);
+      sunGrad.addColorStop(0, 'rgba(255, 224, 150, 0.88)');
+      sunGrad.addColorStop(0.38, 'rgba(240, 145, 72, 0.35)');
+      sunGrad.addColorStop(1, 'rgba(240, 145, 72, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(W * 0.5 - 140, H * 0.52 - 140, 280, 280);
+
+      // Distant hills (Zama / Apennines)
+      ctx.fillStyle = '#251a17';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.66);
+      ctx.quadraticCurveTo(W * 0.2, H * 0.52, W * 0.42, H * 0.63);
+      ctx.quadraticCurveTo(W * 0.68, H * 0.5, W, H * 0.64);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant Roman aqueduct / columns silhouette on left
+      ctx.fillStyle = 'rgba(22, 15, 13, 0.65)';
+      for (let i = 0; i < 5; i++) {
+        const cx = 42 + i * 32;
+        ctx.fillRect(cx, H * 0.56, 7, 36);
+      }
+      ctx.fillRect(36, H * 0.555, 146, 6);
+
+      // Distant Carthaginian palm/citadel silhouette on right
+      ctx.fillRect(W - 145, H * 0.54, 48, 44);
+      ctx.beginPath();
+      ctx.arc(W - 121, H * 0.54, 24, Math.PI, 0);
+      ctx.fill();
+
+      // Arena Ground
+      const ground = ctx.createLinearGradient(0, H * 0.65, 0, H);
+      ground.addColorStop(0, '#5a3d28');
+      ground.addColorStop(0.4, '#3d281a');
+      ground.addColorStop(1, '#1d130d');
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, H * 0.65, W, H * 0.35);
+
+      // Ground horizon dust highlight
+      ctx.strokeStyle = 'rgba(245, 208, 120, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.65);
+      ctx.lineTo(W, H * 0.65);
+      ctx.stroke();
+
+      // Waving Roman Vexillum Banner (Left)
+      drawWarBanner(92, H * 0.66, '#b91c1c', '#f5d078', 'SPQR', time, 1);
+      // Waving Carthaginian Banner (Right)
+      drawWarBanner(W - 92, H * 0.66, '#7e22ce', '#f5d078', 'QART', time, -1);
+
+      // Ambient drifting dust & embers
+      dustParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = W;
+        if (p.y < 0) p.y = H * 0.85;
+        if (p.y > H) p.y = H * 0.4;
+        ctx.fillStyle = isGeneralDuel
+          ? `rgba(255, 190, 92, ${p.alpha})`
+          : `rgba(245, 222, 179, ${p.alpha * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawWarBanner(x, baseY, color, gold, text, time, dir) {
+      ctx.save();
+      ctx.strokeStyle = '#9e7c4c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.lineTo(x, baseY - 128);
+      ctx.stroke();
+
+      // Crossbar
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 24, baseY - 115);
+      ctx.lineTo(x + 24, baseY - 115);
+      ctx.stroke();
+
+      // Cloth with subtle wave
+      const wave = Math.sin(time * 0.004 + dir) * 5;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - 20, baseY - 113);
+      ctx.lineTo(x + 20, baseY - 113);
+      ctx.lineTo(x + 20 + wave, baseY - 62);
+      ctx.lineTo(x + wave * 0.7, baseY - 50);
+      ctx.lineTo(x - 20 + wave, baseY - 62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = gold;
+      ctx.font = 'bold 10px Cinzel, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, x + wave * 0.35, baseY - 82);
+      ctx.restore();
+    }
+
+    // Draw detailed Second Punic War warrior sprite
+    function drawWarrior(opts) {
+      const { x, y, side, unit, phase, t, isWinner, isLoser, time } = opts;
+      if (!unit) return;
+
+      const facing = side === 'A' ? 1 : -1;
+      const primary = side === 'A' ? '#c8232c' : '#8b31c9';
+      const secondary = side === 'A' ? '#7f1d1d' : '#4c1d95';
+      const metal = unit.equipped ? '#f5d078' : '#9ca3af';
+      const armor = unit.equipped ? '#c89b44' : '#6b5b4d';
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Defeat collapse rotation
+      let collapseAngle = 0;
+      let alpha = 1;
+      if (isLoser && phase === 'resolve') {
+        const p = Math.min(1, t * 1.4);
+        collapseAngle = -facing * p * 1.38;
+        alpha = 1 - p * 0.55;
+      }
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, unit.type === 'K' ? 52 : 30, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = alpha;
+      ctx.rotate(collapseAngle);
+      ctx.scale(facing, 1);
+
+      const bob = Math.sin(time * 0.007 + (side === 'A' ? 0 : 2)) * 2.5;
+      const lunge = phase === 'clash' ? Math.sin(t * Math.PI) * 18 : 0;
+
+      // Equipment / General Golden Aura
+      if (unit.type === 'AG' || unit.equipped) {
+        const auraR = unit.type === 'AG' ? 68 : 48;
+        const aura = ctx.createRadialGradient(0, -56, 8, 0, -56, auraR);
+        aura.addColorStop(0, unit.type === 'AG' ? 'rgba(245, 208, 120, 0.36)' : 'rgba(245, 208, 120, 0.16)');
+        aura.addColorStop(1, 'rgba(245, 208, 120, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -56, auraR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // === CAVALRY MOUNT (For K — Knight) ===
+      let riderOffsetY = 0;
+      if (unit.type === 'K') {
+        riderOffsetY = -30;
+        const gallop = phase === 'approach' || phase === 'clash' ? Math.sin(time * 0.03) * 8 : Math.sin(time * 0.006) * 2;
+        ctx.save();
+        ctx.translate(0, bob * 0.6);
+
+        // Horse body (Roman white/bay steed vs Carthaginian dark desert warhorse)
+        ctx.fillStyle = side === 'A' ? '#7c4a2d' : '#3a2d3d';
+        ctx.beginPath();
+        ctx.ellipse(-2, -40, 40, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Horse barding if equipped
+        if (unit.equipped) {
+          ctx.fillStyle = primary;
+          ctx.beginPath();
+          ctx.ellipse(2, -41, 30, 14, 0, 0, Math.PI);
+          ctx.fill();
+          ctx.strokeStyle = metal;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Horse neck & head
+        ctx.fillStyle = side === 'A' ? '#7c4a2d' : '#3a2d3d';
+        ctx.beginPath();
+        ctx.moveTo(22, -48);
+        ctx.lineTo(38, -78);
+        ctx.lineTo(54, -68);
+        ctx.lineTo(44, -58);
+        ctx.lineTo(32, -36);
+        ctx.closePath();
+        ctx.fill();
+
+        // Legs
+        ctx.strokeStyle = side === 'A' ? '#5c331c' : '#261d29';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, -28); ctx.lineTo(-28 - gallop, 0);
+        ctx.moveTo(-10, -28); ctx.lineTo(-6 + gallop, 0);
+        ctx.moveTo(16, -28);  ctx.lineTo(22 + gallop, 0);
+        ctx.moveTo(26, -28);  ctx.lineTo(32 - gallop, 0);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(lunge * 0.4, riderOffsetY + bob);
+
+      // Flowing Cape (Generals & Valiants)
+      if (unit.type === 'AG' || unit.type === 'K' || unit.equipped) {
+        const capeWave = Math.sin(time * 0.01) * 7;
+        ctx.fillStyle = primary;
+        ctx.beginPath();
+        ctx.moveTo(-8, -74);
+        ctx.quadraticCurveTo(-34, -52 + capeWave, -40 - capeWave * 0.5, -12);
+        ctx.lineTo(-14, -20);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Legs (if not mounted)
+      if (unit.type !== 'K') {
+        ctx.strokeStyle = '#d9b08c';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, -32); ctx.lineTo(-14, 0);
+        ctx.moveTo(8, -32);  ctx.lineTo(14, 0);
+        ctx.stroke();
+
+        // Greaves
+        if (unit.equipped) {
+          ctx.strokeStyle = metal;
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(-12, -14); ctx.lineTo(-14, -1);
+          ctx.moveTo(12, -14);  ctx.lineTo(14, -1);
+          ctx.stroke();
+        }
+      }
+
+      // Torso / Tunic & Cuirass
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      ctx.roundRect(-15, -76, 30, 44, 6);
+      ctx.fill();
+
+      // Armor plate (Lorica / Linothorax)
+      ctx.fillStyle = armor;
+      ctx.beginPath();
+      ctx.roundRect(-14, -74, 28, 30, 5);
+      ctx.fill();
+      ctx.strokeStyle = metal;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = '#e6be98';
+      ctx.beginPath();
+      ctx.arc(0, -90, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Helmet (Roman Galea vs Punic Attic Helmet)
+      ctx.fillStyle = metal;
+      ctx.beginPath();
+      ctx.arc(0, -93, 13, Math.PI, 0);
+      ctx.lineTo(13, -86);
+      ctx.lineTo(-13, -86);
+      ctx.closePath();
+      ctx.fill();
+
+      // Plume / Crest
+      if (unit.type === 'AG' || unit.type === 'V' || unit.type === 'K') {
+        ctx.fillStyle = unit.type === 'AG' ? '#f5d078' : primary;
+        ctx.beginPath();
+        ctx.ellipse(-2, -109, unit.type === 'AG' ? 18 : 13, unit.type === 'AG' ? 9 : 6, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // === WEAPONS & SHIELDS BY CLASS ===
+      const swing = phase === 'clash' ? Math.sin(t * Math.PI * 2) * 0.65 : 0;
+
+      if (unit.type === 'A') {
+        // Archer / Balearic Slinger: Bow
+        ctx.save();
+        ctx.translate(16, -62);
+        ctx.strokeStyle = '#c08442';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+        // Bowstring
+        ctx.strokeStyle = '#f3e8d2';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(7, -25);
+        ctx.lineTo(phase === 'clash' ? -10 : 4, 0);
+        ctx.lineTo(7, 25);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Sword / Spear / Lance
+        ctx.save();
+        ctx.translate(14, -60);
+        ctx.rotate(-0.35 + swing);
+        if (unit.type === 'K') {
+          // Cavalry Lance
+          ctx.strokeStyle = '#8c5a2b';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-25, 4);
+          ctx.lineTo(66, -6);
+          ctx.stroke();
+          ctx.fillStyle = '#e5e7eb';
+          ctx.beginPath();
+          ctx.moveTo(66, -11); ctx.lineTo(84, -6); ctx.lineTo(66, -1); ctx.closePath();
+          ctx.fill();
+        } else {
+          // Gladius / Falcata / General's Blade
+          ctx.fillStyle = unit.type === 'AG' ? '#fef08a' : '#e5e7eb';
+          ctx.beginPath();
+          ctx.moveTo(0, -4);
+          ctx.lineTo(unit.type === 'AG' ? 46 : 36, -6);
+          ctx.lineTo(unit.type === 'AG' ? 54 : 42, 0);
+          ctx.lineTo(unit.type === 'AG' ? 46 : 36, 5);
+          ctx.lineTo(0, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#d4a853';
+          ctx.fillRect(-4, -9, 6, 18);
+        }
+        ctx.restore();
+
+        // Shield: Roman Scutum (rectangular) vs Carthaginian Hoplon (round)
+        ctx.save();
+        ctx.translate(16, -54);
+        if (side === 'A') {
+          ctx.fillStyle = primary;
+          ctx.strokeStyle = metal;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-10, -24, 22, 46, 5);
+          ctx.fill();
+          ctx.stroke();
+          // Golden boss
+          ctx.fillStyle = '#f5d078';
+          ctx.beginPath();
+          ctx.arc(1, -1, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = secondary;
+          ctx.strokeStyle = metal;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 21, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f5d078';
+          ctx.beginPath();
+          ctx.arc(0, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore(); // end riderOffsetY
+      ctx.restore(); // end main transform
+
+      // Unit Floating Nameplate above sprite
+      ctx.save();
+      ctx.globalAlpha = isLoser && phase === 'resolve' ? 0.45 : 1;
+      const labelY = y - (unit.type === 'K' ? 162 : 132);
+      ctx.font = 'bold 12px Cinzel, serif';
+      const labelText = `${unit.code} [${unit.type}]`;
+      const tw = ctx.measureText(labelText).width;
+      ctx.fillStyle = 'rgba(14, 10, 8, 0.8)';
+      ctx.strokeStyle = side === 'A' ? 'rgba(255, 107, 107, 0.7)' : 'rgba(201, 133, 255, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x - tw / 2 - 10, labelY - 13, tw + 20, 21, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f3e8d2';
+      ctx.textAlign = 'center';
+      ctx.fillText(labelText, x, labelY + 2);
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      // Projectiles (Arrows / Sling stones)
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.progress += 0.085;
+        if (p.progress < 0) continue;
+        if (p.progress >= 1) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+        const curX = p.startX + (p.targetX - p.startX) * p.progress;
+        const arcY = p.y - Math.sin(p.progress * Math.PI) * 58;
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.6;
+        const dir = p.targetX > p.startX ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(curX - dir * 16, arcY + 4);
+        ctx.lineTo(curX, arcY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.22;
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Floating stat damage / weaken badges
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy;
+        ft.life -= 0.016;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 5. SIMULATION ENGINE & UI CONTROLLER
+    // =========================================================================
+    let battleData = null;
+    let timeline = null;
+    let currentRoundIdx = 0;
+    let isPlaying = true;
+    let speed = 1;
+    let phase = 'approach'; // 'approach' -> 'clash' -> 'resolve' -> 'done'
+    let phaseElapsed = 0;
+    let clashTriggered = false;
+    let resolveTriggered = false;
+    let lastTimestamp = 0;
+
+    const PHASE_DURATIONS = {
+      approach: 850,
+      clash: 750,
+      resolve: 1150
+    };
+
+    // DOM refs
+    const els = {
+      sourceDot: document.getElementById('sourceDot'),
+      sourceLabel: document.getElementById('sourceLabel'),
+      armyAName: document.getElementById('armyAName'),
+      armyBName: document.getElementById('armyBName'),
+      canvasTeamA: document.getElementById('canvasTeamA'),
+      canvasTeamB: document.getElementById('canvasTeamB'),
+      armyAGenInfo: document.getElementById('armyAGenInfo'),
+      armyBGenInfo: document.getElementById('armyBGenInfo'),
+      armyACount: document.getElementById('armyACount'),
+      armyBCount: document.getElementById('armyBCount'),
+      rosterA: document.getElementById('rosterA'),
+      rosterB: document.getElementById('rosterB'),
+      roundBannerText: document.getElementById('roundBannerText'),
+      arenaVerdict: document.getElementById('arenaVerdict'),
+      progressFill: document.getElementById('progressFill'),
+      progressText: document.getElementById('progressText'),
+      chronicleCount: document.getElementById('chronicleCount'),
+      chronicleList: document.getElementById('chronicleList'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      btnPrev: document.getElementById('btnPrev'),
+      btnNext: document.getElementById('btnNext'),
+      btnReplay: document.getElementById('btnReplay'),
+      btnFinal: document.getElementById('btnFinal'),
+      btnAudio: document.getElementById('btnAudio'),
+      resultOverlay: document.getElementById('resultOverlay'),
+      modalWinnerTitle: document.getElementById('modalWinnerTitle'),
+      modalSubtitle: document.getElementById('modalSubtitle'),
+      modalSurvivorsWrap: document.getElementById('modalSurvivorsWrap')
+    };
+
+    function renderRoster(container, units, side, activeCode) {
+      container.innerHTML = '';
+      units.forEach(u => {
+        const info = getUnitDisplayInfo(u, side);
+        const card = document.createElement('div');
+        card.className = 'unit-card' +
+          (u.type === 'AG' ? ' is-general' : '') +
+          (u.status === 'fallen' ? ' fallen' : '') +
+          (u.code === activeCode && u.status !== 'fallen' ? ' active' : '');
+
+        card.innerHTML = `
+          <div class="unit-top">
+            <div class="unit-id-group">
+              <span class="type-badge type-${u.type}">${u.type}</span>
+              <span class="unit-code" title="${u.code}">${u.code}</span>
+            </div>
+            <span class="equip-pill ${u.equipped ? 'equip-yes' : 'equip-no'}">${u.equipped ? '⚔ EQUIP' : 'NO EQUIP'}</span>
+          </div>
+          <div class="unit-role" title="${info.historicalName} — ${info.roleLine}">${info.historicalName}</div>
+          <div class="unit-stats-mini">
+            <div class="mini-stat"><span>ATK</span><span>${u.attack.toFixed(1)}</span></div>
+            <div class="mini-stat"><span>DEF</span><span>${u.defense.toFixed(1)}</span></div>
+            <div class="mini-stat"><span>STR</span><span>${u.strength}</span></div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateDuelistHUD(side, unit) {
+      const prefix = side === 'A' ? 'hudA' : 'hudB';
+      const nameEl = document.getElementById(prefix + 'Name');
+      const roleEl = document.getElementById(prefix + 'Role');
+      const typeEl = document.getElementById(prefix + 'Type');
+      const atkVal = document.getElementById(prefix + 'AtkVal');
+      const defVal = document.getElementById(prefix + 'DefVal');
+      const atkBar = document.getElementById(prefix + 'AtkBar');
+      const defBar = document.getElementById(prefix + 'DefBar');
+      const metaEl = document.getElementById(prefix + 'Meta');
+
+      if (!unit) {
+        nameEl.textContent = '—';
+        roleEl.textContent = 'No active unit';
+        return;
+      }
+
+      const info = getUnitDisplayInfo(unit, side);
+      nameEl.textContent = `${unit.code} — ${info.historicalName}`;
+      roleEl.textContent = info.roleLine;
+      typeEl.textContent = unit.type;
+      typeEl.className = `type-badge type-${unit.type}`;
+
+      atkVal.textContent = unit.attack.toFixed(2);
+      defVal.textContent = unit.defense.toFixed(2);
+      atkBar.style.width = `${Math.min(100, (unit.attack / battleData.maxStat) * 100)}%`;
+      defBar.style.width = `${Math.min(100, (unit.defense / battleData.maxStat) * 100)}%`;
+
+      metaEl.innerHTML = `
+        <span class="meta-chip">💪 STR: <b>${unit.strength}</b></span>
+        <span class="meta-chip">${unit.equipped ? '🛡️ Equipped: YES' : '👕 Equipped: NO'}</span>
+        ${unit.experience !== null ? `<span class="meta-chip">⭐ EXP: <b>${unit.experience.toFixed(2)}</b></span>` : ''}
+      `;
+    }
+
+    function renderChronicle() {
+      els.chronicleList.innerHTML = '';
+      els.chronicleCount.textContent = `${battleData.duels.length} Duels`;
+
+      battleData.duels.forEach((d, idx) => {
+        const row = document.createElement('div');
+        row.className = 'log-entry' + (idx === currentRoundIdx ? ' current' : '');
+        row.dataset.idx = idx;
+
+        let outClass = 'out-none';
+        let outText = 'MUTUAL FALL (NONE)';
+        if (d.winner === 'A') {
+          outClass = 'out-a';
+          outText = `${battleData.armyA.name} (A) • ${d.newAtk?.toFixed(2)}/${d.newDef?.toFixed(2)}`;
+        } else if (d.winner === 'B') {
+          outClass = 'out-b';
+          outText = `${battleData.armyB.name} (B) • ${d.newAtk?.toFixed(2)}/${d.newDef?.toFixed(2)}`;
+        }
+
+        row.innerHTML = `
+          <span class="log-round">DUEL #${d.round}</span>
+          <span style="flex:1;"><b>${d.codeA}</b> vs <b>${d.codeB}</b></span>
+          <span class="log-outcome ${outClass}">${outText}</span>
+        `;
+        row.addEventListener('click', () => jumpToRound(idx, false));
+        els.chronicleList.appendChild(row);
+      });
+    }
+
+    function highlightChronicle(idx) {
+      const items = els.chronicleList.querySelectorAll('.log-entry');
+      items.forEach((el, i) => {
+        el.classList.toggle('current', i === idx);
+        if (i === idx) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    }
+
+    function updateArmyCounters(listA, listB) {
+      const aliveA = listA.filter(u => u.status !== 'fallen').length;
+      const aliveB = listB.filter(u => u.status !== 'fallen').length;
+      els.armyACount.textContent = `${aliveA} / ${listA.length} Alive`;
+      els.armyBCount.textContent = `${aliveB} / ${listB.length} Alive`;
+    }
+
+    function showResultModal() {
+      const res = battleData.result;
+      if (res.type === 'DRAW') {
+        els.modalWinnerTitle.textContent = 'HONORABLE DRAW';
+        els.modalSubtitle.textContent = 'Both armies fought to the very last warrior. Neither Rome nor Carthage remains standing.';
+        els.modalSurvivorsWrap.innerHTML = `<p style="text-align:center; color:var(--muted); margin: 14px 0;">No surviving soldiers remain on the battlefield.</p>`;
+      } else {
+        els.modalWinnerTitle.textContent = `${res.winnerName.toUpperCase()} WINS!`;
+        const side = res.type;
+        els.modalSubtitle.textContent = side === 'A'
+          ? 'The Roman Eagles soar victorious over the battlefield!'
+          : 'Carthage triumphs! The Punic banners claim the field!';
+
+        if (res.survivors.length > 0) {
+          let rows = res.survivors.map(u => {
+            const info = getUnitDisplayInfo(u, side);
+            return `
+              <tr>
+                <td><span class="type-badge type-${u.type}">${u.type}</span></td>
+                <td><b>${u.code}</b><br><span style="font-size:11px; color:var(--muted);">${info.historicalName}</span></td>
+                <td>${u.attack.toFixed(2)}</td>
+                <td>${u.defense.toFixed(2)}</td>
+                <td>${u.equipped ? 'YES' : 'NO'}</td>
+                <td>${u.strength}</td>
+                <td>${u.experience !== null ? u.experience.toFixed(2) : '—'}</td>
+              </tr>
+            `;
+          }).join('');
+
+          els.modalSurvivorsWrap.innerHTML = `
+            <table class="survivors-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Unit / Historical Role</th>
+                  <th>ATK</th>
+                  <th>DEF</th>
+                  <th>Equip</th>
+                  <th>STR</th>
+                  <th>EXP</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        } else {
+          els.modalSurvivorsWrap.innerHTML = '';
+        }
+      }
+      els.resultOverlay.classList.add('open');
+      SFX.fanfare();
+    }
+
+    function jumpToRound(idx, autoContinue = true) {
+      if (!timeline || timeline.snapshots.length === 0) return;
+      currentRoundIdx = Math.max(0, Math.min(idx, timeline.snapshots.length - 1));
+      phase = 'approach';
+      phaseElapsed = 0;
+      clashTriggered = false;
+      resolveTriggered = false;
+      els.arenaVerdict.className = 'arena-verdict';
+      els.resultOverlay.classList.remove('open');
+
+      const snap = timeline.snapshots[currentRoundIdx];
+      els.roundBannerText.textContent = `DUEL ${snap.duel.round} OF ${timeline.snapshots.length}`;
+      els.progressFill.style.width = `${((currentRoundIdx + 1) / timeline.snapshots.length) * 100}%`;
+      els.progressText.textContent = `${currentRoundIdx + 1} / ${timeline.snapshots.length}`;
+
+      renderRoster(els.rosterA, snap.preA, 'A', snap.duel.codeA);
+      renderRoster(els.rosterB, snap.preB, 'B', snap.duel.codeB);
+      updateArmyCounters(snap.preA, snap.preB);
+      updateDuelistHUD('A', snap.preFighterA);
+      updateDuelistHUD('B', snap.preFighterB);
+      highlightChronicle(currentRoundIdx);
+
+      if (autoContinue) {
+        isPlaying = true;
+        els.btnPlayPause.textContent = '⏸ Pause';
+      }
+    }
+
+    function loadBattleFromText(rawText, sourceName, isDemo = false) {
+      battleData = parseOutputTxt(rawText);
+      timeline = buildTimeline(battleData);
+
+      els.sourceLabel.textContent = sourceName;
+      els.sourceDot.className = isDemo ? 'status-dot demo' : 'status-dot';
+
+      els.armyAName.textContent = battleData.armyA.name;
+      els.armyBName.textContent = battleData.armyB.name;
+      els.canvasTeamA.textContent = battleData.armyA.name.toUpperCase();
+      els.canvasTeamB.textContent = battleData.armyB.name.toUpperCase();
+
+      els.armyAGenInfo.textContent = battleData.armyA.general
+        ? `General: ${battleData.armyA.general.code} (EXP ${battleData.armyA.general.experience?.toFixed(2) ?? '0'})`
+        : 'General: —';
+      els.armyBGenInfo.textContent = battleData.armyB.general
+        ? `General: ${battleData.armyB.general.code} (EXP ${battleData.armyB.general.experience?.toFixed(2) ?? '0'})`
+        : 'General: —';
+
+      renderChronicle();
+
+      if (timeline.snapshots.length > 0) {
+        jumpToRound(0, true);
+      } else {
+        renderRoster(els.rosterA, timeline.finalA, 'A', null);
+        renderRoster(els.rosterB, timeline.finalB, 'B', null);
+        updateArmyCounters(timeline.finalA, timeline.finalB);
+        showResultModal();
+      }
+    }
+
+    // Main Animation Loop
+    function tick(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(60, timestamp - lastTimestamp);
+      lastTimestamp = timestamp;
+
+      if (battleData && timeline && timeline.snapshots.length > 0) {
+        const snap = timeline.snapshots[currentRoundIdx];
+        const fA = snap.preFighterA;
+        const fB = snap.preFighterB;
+        const isGenDuel = (fA && fA.type === 'AG') || (fB && fB.type === 'AG');
+
+        if (isPlaying && phase !== 'done') {
+          phaseElapsed += dt * speed;
+          const dur = PHASE_DURATIONS[phase];
+
+          if (phase === 'approach' && phaseElapsed >= dur) {
+            phase = 'clash';
+            phaseElapsed = 0;
+          } else if (phase === 'clash' && phaseElapsed >= dur) {
+            phase = 'resolve';
+            phaseElapsed = 0;
+          } else if (phase === 'resolve' && phaseElapsed >= dur) {
+            if (currentRoundIdx < timeline.snapshots.length - 1) {
+              jumpToRound(currentRoundIdx + 1, true);
+            } else {
+              phase = 'done';
+              isPlaying = false;
+              els.btnPlayPause.textContent = '▶ Play';
+              showResultModal();
+            }
+          }
+        }
+
+        // Trigger clash effects once
+        if (phase === 'clash' && !clashTriggered) {
+          clashTriggered = true;
+          screenShake = 11;
+          if ((fA && fA.type === 'A') || (fB && fB.type === 'A')) {
+            if (fA && fA.type === 'A') spawnProjectiles(320, 620, 325, '#f5d078', 4);
+            if (fB && fB.type === 'A') spawnProjectiles(640, 340, 325, '#e879f9', 4);
+            SFX.arrow();
+          }
+          SFX.clash();
+          spawnSparks(canvas.width / 2, 265, '#f5d078', 26);
+        }
+
+        // Trigger resolve effects once
+        if (phase === 'resolve' && !resolveTriggered) {
+          resolveTriggered = true;
+          const d = snap.duel;
+          renderRoster(els.rosterA, snap.postA, 'A', d.codeA);
+          renderRoster(els.rosterB, snap.postB, 'B', d.codeB);
+          updateArmyCounters(snap.postA, snap.postB);
+          updateDuelistHUD('A', snap.postFighterA);
+          updateDuelistHUD('B', snap.postFighterB);
+
+          if (d.winner === 'A') {
+            els.arenaVerdict.textContent = `⚔ ${d.codeA} WINS! (${d.newAtk?.toFixed(2)} ATK / ${d.newDef?.toFixed(2)} DEF)`;
+            els.arenaVerdict.className = 'arena-verdict show win-a';
+            spawnSparks(610, 270, '#ff6b6b', 22);
+            spawnFloatingText(360, 175, `ATK ${d.newAtk?.toFixed(1)} | DEF ${d.newDef?.toFixed(1)}`, '#fde047');
+            spawnFloatingText(600, 190, 'FALLEN', '#f87171');
+          } else if (d.winner === 'B') {
+            els.arenaVerdict.textContent = `⚔ ${d.codeB} WINS! (${d.newAtk?.toFixed(2)} ATK / ${d.newDef?.toFixed(2)} DEF)`;
+            els.arenaVerdict.className = 'arena-verdict show win-b';
+            spawnSparks(350, 270, '#c985ff', 22);
+            spawnFloatingText(600, 175, `ATK ${d.newAtk?.toFixed(1)} | DEF ${d.newDef?.toFixed(1)}`, '#fde047');
+            spawnFloatingText(360, 190, 'FALLEN', '#f87171');
+          } else {
+            els.arenaVerdict.textContent = `💥 MUTUAL ELIMINATION — BOTH FALL (NONE)`;
+            els.arenaVerdict.className = 'arena-verdict show draw-duel';
+            spawnSparks(canvas.width / 2, 260, '#fbbf24', 34);
+            spawnFloatingText(360, 190, 'FALLEN', '#fbbf24');
+            spawnFloatingText(600, 190, 'FALLEN', '#fbbf24');
+          }
+        }
+
+        // Compute Fighter Positions on Canvas
+        const t = Math.min(1, phaseElapsed / (PHASE_DURATIONS[phase] || 1));
+        let posAx = 210, posBx = 750;
+        const groundY = 335;
+
+        const isRangedA = fA && fA.type === 'A';
+        const isRangedB = fB && fB.type === 'A';
+        const meetAx = isRangedA ? 305 : 415;
+        const meetBx = isRangedB ? 655 : 545;
+
+        if (phase === 'approach') {
+          const ease = 1 - Math.pow(1 - t, 3);
+          posAx = 190 + (meetAx - 190) * ease;
+          posBx = 770 - (770 - meetBx) * ease;
+        } else if (phase === 'clash') {
+          const strike = Math.sin(t * Math.PI) * 28;
+          posAx = meetAx + (isRangedA ? -8 : strike);
+          posBx = meetBx - (isRangedB ? -8 : strike);
+        } else {
+          posAx = meetAx - (snap.duel.winner === 'B' || snap.duel.winner === 'NONE' ? 25 : 0);
+          posBx = meetBx + (snap.duel.winner === 'A' || snap.duel.winner === 'NONE' ? 25 : 0);
+        }
+
+        // Draw Canvas Frame
+        ctx.save();
+        if (screenShake > 0.4) {
+          ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+          screenShake *= 0.86;
+        }
+
+        drawBackground(timestamp, isGenDuel);
+
+        const dispA = phase === 'resolve' || phase === 'done' ? snap.postFighterA : snap.preFighterA;
+        const dispB = phase === 'resolve' || phase === 'done' ? snap.postFighterB : snap.preFighterB;
+
+        drawWarrior({
+          x: posAx, y: groundY, side: 'A', unit: dispA,
+          phase, t,
+          isWinner: snap.duel.winner === 'A',
+          isLoser: snap.duel.winner === 'B' || snap.duel.winner === 'NONE',
+          time: timestamp
+        });
+
+        drawWarrior({
+          x: posBx, y: groundY, side: 'B', unit: dispB,
+          phase, t,
+          isWinner: snap.duel.winner === 'B',
+          isLoser: snap.duel.winner === 'A' || snap.duel.winner === 'NONE',
+          time: timestamp
+        });
+
+        drawEffects();
+        ctx.restore();
+      } else {
+        drawBackground(timestamp, false);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & AUTO-LOAD output.txt ON PAGE OPEN
+    // =========================================================================
+    els.btnPlayPause.addEventListener('click', () => {
+      if (phase === 'done') {
+        jumpToRound(0, true);
+        return;
+      }
+      isPlaying = !isPlaying;
+      els.btnPlayPause.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+    });
+
+    els.btnPrev.addEventListener('click', () => {
+      if (!timeline) return;
+      jumpToRound(Math.max(0, currentRoundIdx - 1), false);
+      isPlaying = false;
+      els.btnPlayPause.textContent = '▶ Play';
+    });
+
+    els.btnNext.addEventListener('click', () => {
+      if (!timeline) return;
+      if (currentRoundIdx < timeline.snapshots.length - 1) {
+        jumpToRound(currentRoundIdx + 1, false);
+        isPlaying = false;
+        els.btnPlayPause.textContent = '▶ Play';
+      } else {
+        showResultModal();
+      }
+    });
+
+    els.btnReplay.addEventListener('click', () => jumpToRound(0, true));
+    els.btnFinal.addEventListener('click', () => {
+      if (!timeline) return;
+      if (timeline.snapshots.length > 0) {
+        currentRoundIdx = timeline.snapshots.length - 1;
+        const lastSnap = timeline.snapshots[currentRoundIdx];
+        phase = 'done';
+        isPlaying = false;
+        els.btnPlayPause.textContent = '▶ Play';
+        renderRoster(els.rosterA, lastSnap.postA, 'A', null);
+        renderRoster(els.rosterB, lastSnap.postB, 'B', null);
+        updateArmyCounters(lastSnap.postA, lastSnap.postB);
+        highlightChronicle(currentRoundIdx);
+      }
+      showResultModal();
+    });
+
+    document.getElementById('btnModalReplay').addEventListener('click', () => jumpToRound(0, true));
+    document.getElementById('btnModalClose').addEventListener('click', () => els.resultOverlay.classList.remove('open'));
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active-speed'));
+        btn.classList.add('active-speed');
+      });
+    });
+
+    document.getElementById('progressTrack').addEventListener('click', (e) => {
+      if (!timeline || timeline.snapshots.length === 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const idx = Math.min(timeline.snapshots.length - 1, Math.floor(ratio * timeline.snapshots.length));
+      jumpToRound(idx, isPlaying);
+    });
+
+    els.btnAudio.addEventListener('click', () => {
+      SFX.enabled = !SFX.enabled;
+      els.btnAudio.textContent = SFX.enabled ? '🔊 Sound: On' : '🔇 Sound: Off';
+      if (SFX.enabled) SFX.clash();
+    });
+
+    const fileInput = document.getElementById('fileInput');
+    document.getElementById('btnLoadFile').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => loadBattleFromText(ev.target.result, `Loaded: ${file.name}`, false);
+      reader.readAsText(file);
+    });
+
+    // Automatically read output.txt from the same directory on page load!
+    async function boot() {
+      requestAnimationFrame(tick);
+      try {
+        const resp = await fetch('./output.txt', { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const text = await resp.text();
+        if (!text.trim() || !text.includes('BATTLE')) {
+          throw new Error('output.txt appears empty or invalid');
+        }
+        loadBattleFromText(text, 'Auto-loaded: output.txt', false);
+      } catch (err) {
+        console.warn('Could not auto-fetch ./output.txt (using Second Punic War demo fallback):', err);
+        loadBattleFromText(DEMO_OUTPUT_TXT, 'Demo Mode (place beside output.txt & serve)', true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>

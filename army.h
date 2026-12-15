@@ -224,7 +224,7 @@ public:
     else {
       int p = 0;
 
-      ss << wonArmy->getName() << " Win\n";
+
       if (pFirst != first->size()) {
         p = pFirst;
         wonArmy = first;
@@ -232,7 +232,7 @@ public:
         p = pSecond;
         wonArmy = second;
       }
-
+      ss << wonArmy->getName() << " Win\n";
       ss << wonArmy->getGeneral()->toString() << "\n";
       for (; p < wonArmy->size() - 1; p++)
         ss << wonArmy->getSoldier()[p]->toString() << "\n";
